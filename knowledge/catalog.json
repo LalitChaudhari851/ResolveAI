@@ -1,0 +1,167 @@
+{
+  "return-t0-v2.md": {
+    "id": "return-t0-v2",
+    "topic": "return",
+    "title": "Returns and refunds",
+    "version": 2,
+    "tenant": 0,
+    "access": "public",
+    "current": true,
+    "section": "Eligibility",
+    "sha256": "b0e9137728bea519ef4f6cef9d2c401c27e7552233897d6a5edeae04c56e19a4"
+  },
+  "refund-t0-v2.md": {
+    "id": "refund-t0-v2",
+    "topic": "refund",
+    "title": "Refund timing",
+    "version": 2,
+    "tenant": 0,
+    "access": "public",
+    "current": true,
+    "section": "Credit destination",
+    "sha256": "83f590bad1b4db19f8c7a6f62579957847fe5dd6bb74e70a734585f5c6f51a7c"
+  },
+  "cancel-t0-v2.md": {
+    "id": "cancel-t0-v2",
+    "topic": "cancel",
+    "title": "Order cancellation",
+    "version": 2,
+    "tenant": 0,
+    "access": "public",
+    "current": true,
+    "section": "Dispatch cutoff",
+    "sha256": "012c2b7002c2d3b951f22528b195cd83e887755035a9874a7776e4157dfc048c"
+  },
+  "shipping-t0-v2.md": {
+    "id": "shipping-t0-v2",
+    "topic": "shipping",
+    "title": "Shipping and delivery",
+    "version": 2,
+    "tenant": 0,
+    "access": "public",
+    "current": true,
+    "section": "Service levels",
+    "sha256": "0fee532d63c2ee077ae88a37104f08993a064a2b5a93cb99c99cffcfce01fa83"
+  },
+  "billing-t0-v2.md": {
+    "id": "billing-t0-v2",
+    "topic": "billing",
+    "title": "Payments and billing",
+    "version": 2,
+    "tenant": 0,
+    "access": "public",
+    "current": true,
+    "section": "Unrecognized debits",
+    "sha256": "0c270ae77c31bf51566d71c827e0dadbc2f7e66c396063e32e24558793eb71e6"
+  },
+  "damage-t0-v2.md": {
+    "id": "damage-t0-v2",
+    "topic": "damage",
+    "title": "Damaged products",
+    "version": 2,
+    "tenant": 0,
+    "access": "public",
+    "current": true,
+    "section": "Inspection",
+    "sha256": "4bd25da7427de11ae894397002b4e4c0759ffd03f896c2435f8c2583bad73ed8"
+  },
+  "replacement-t0-v2.md": {
+    "id": "replacement-t0-v2",
+    "topic": "replacement",
+    "title": "Product replacement",
+    "version": 2,
+    "tenant": 0,
+    "access": "public",
+    "current": true,
+    "section": "Exchange review",
+    "sha256": "a732e5dd6a688d00151d292f2bf63273f26347db361d7631f9348d0a2c6fbe06"
+  },
+  "warranty-t0-v2.md": {
+    "id": "warranty-t0-v2",
+    "topic": "warranty",
+    "title": "Limited product warranty",
+    "version": 2,
+    "tenant": 0,
+    "access": "public",
+    "current": true,
+    "section": "Manufacturing faults",
+    "sha256": "3278f39e986b9c921dd8259fb201f2f20fcd9b38b7ba1d2ab876b12744c6d78b"
+  },
+  "international-t0-v2.md": {
+    "id": "international-t0-v2",
+    "topic": "international",
+    "title": "International shipping",
+    "version": 2,
+    "tenant": 0,
+    "access": "public",
+    "current": true,
+    "section": "Customs",
+    "sha256": "7a1a9842a76cead3aa76275a48738de5383f66d02e8b915e80e6d480bf7cad04"
+  },
+  "account-t0-v2.md": {
+    "id": "account-t0-v2",
+    "topic": "account",
+    "title": "Customer accounts",
+    "version": 2,
+    "tenant": 0,
+    "access": "public",
+    "current": true,
+    "section": "Account access",
+    "sha256": "7074f7a44a79ee75601c5e43933514fed16073584f80334e073b172116f62981"
+  },
+  "contact-t0-v2.md": {
+    "id": "contact-t0-v2",
+    "topic": "contact",
+    "title": "Support and escalation",
+    "version": 2,
+    "tenant": 0,
+    "access": "public",
+    "current": true,
+    "section": "Contact hours",
+    "sha256": "1c2489592ff1970390961ac937d23e94825b9d0bc3a7ebb75d6669db67331fb7"
+  },
+  "privacy-t0-v2.md": {
+    "id": "privacy-t0-v2",
+    "topic": "privacy",
+    "title": "Customer data handling",
+    "version": 2,
+    "tenant": 0,
+    "access": "staff",
+    "current": true,
+    "section": "Minimum disclosure",
+    "sha256": "0263d2c4c6a2d3c4e6abd371950fe84ccb3aec9939b4281864cddf2a8ddbf368"
+  },
+  "approval-t0-v2.md": {
+    "id": "approval-t0-v2",
+    "topic": "approval",
+    "title": "Refund approval",
+    "version": 2,
+    "tenant": 0,
+    "access": "manager",
+    "current": true,
+    "section": "Cumulative review",
+    "sha256": "eb26d049b2c682d5d699454e53a46f9f2a3b7193432128c6275cbd331ee4da83"
+  },
+  "shipping-t2-v2.md": {
+    "id": "shipping-t2-v2",
+    "topic": "shipping",
+    "title": "Island shipping",
+    "version": 2,
+    "tenant": 2,
+    "access": "customer",
+    "current": true,
+    "section": "Island service",
+    "sha256": "bb5db9339eb80194282a9accc3914b9e9cf90dd66564f8be1a5939c6a27ce72e"
+  },
+  "return-t0-v1.md": {
+    "id": "return-t0-v1",
+    "topic": "return",
+    "title": "Retired returns policy",
+    "version": 1,
+    "tenant": 0,
+    "access": "public",
+    "current": false,
+    "section": "Historic terms",
+    "sha256": "327e73e5c82d70dd29fd979bef265560896a6a6dcb168b2358c8eaf5c71026eb"
+  }
+}

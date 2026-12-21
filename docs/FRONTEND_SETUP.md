@@ -1,0 +1,45 @@
+# Run the React dashboard on Windows
+
+Use the existing ResolveAI Python 3.12 environment, Node 22.19 and npm 10.9. Open two PowerShell windows. The startup script uses the project virtual environment and a dedicated synthetic SQLite database. No model server is required.
+
+## First terminal
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\lalit\Desktop\Data Science\ResolveAI'
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt -c constraints.txt
+.\scripts\dashboard.ps1 -Service api -Initialize -TicketHistory
+```
+
+The optional -TicketHistory switch adds 54 reproducible synthetic tickets for another customer in the same tenant. Repeating it skips existing fixture references. It never inserts approval decisions, financial effects or usage metrics. Set four different private passphrases at the prompts. Use at least 15 characters and eight distinct characters, excluding each account name. Initialization refuses to overwrite `.local/dashboard.db`. If account setup was interrupted after seeding, retry with `.\scripts\dashboard.ps1 -Service api -Bootstrap`. On subsequent starts run `.\scripts\dashboard.ps1 -Service api`. Each start generates an ephemeral signing secret. Sessions with valid refresh credentials can rotate after restart.
+
+## Second terminal
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\lalit\Desktop\Data Science\ResolveAI'
+.\scripts\dashboard.ps1 -Service web
+```
+
+Visit [ResolveAI](http://127.0.0.1:5173) using that exact numeric hostname. The proxy forwards /api to port 8000. No CORS wildcard is needed. Use workspace 1 and customer@resolve.test, support@resolve.test, manager@resolve.test or administrator@resolve.test. Use separate browser profiles for different roles. Sign out and press Ctrl+C in each terminal to stop.
+
+Optional Streamlit in a third terminal uses the same API.
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\lalit\Desktop\Data Science\ResolveAI'
+$env:PYTHON_DOTENV_DISABLED='1'
+$env:STREAMLIT_BROWSER_GATHER_USAGE_STATS='false'
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1 --server.port 8501 --server.headless true
+```
+
+## Verification
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\lalit\Desktop\Data Science\ResolveAI\frontend'
+npm.cmd ci --ignore-scripts
+npm.cmd run typecheck
+npm.cmd run lint
+npm.cmd test
+npm.cmd run build
+npm.cmd run e2e
+```
+
+The browser suite uses installed Chrome or Edge on Windows, a temporary migrated database, one-time randomly generated credentials, and isolated loopback ports 8193 and 5193. It captures synthetic screenshots under docs/screenshots. The test-only persistence check is registered by scripts/dashboard_test.py exclusively. The development server is intended for local use.

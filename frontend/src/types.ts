@@ -1,0 +1,178 @@
+export type Role = "customer" | "support" | "manager" | "administrator";
+export type User = {
+  id: string;
+  email: string;
+  tenant_id: number;
+  role: Role;
+  customer_id: number | null;
+  active: boolean;
+  membership_active: boolean;
+  last_login: string | null;
+};
+export type Session = {
+  id: string;
+  current: boolean;
+  created_at: string;
+  expires_at: string;
+};
+export type Counts = {
+  name: string;
+  active: number;
+  tickets: number;
+  approvals: number;
+};
+export type Order = {
+  id: number;
+  status: string;
+  date: string;
+  amount: string;
+  currency: string;
+  payment: string;
+  method: string;
+  payment_id: number;
+  available: string | null;
+  items: { name: string; quantity: number; price: string }[];
+  refunds: { id: number; status: string; amount: string; date: string }[];
+};
+export type Page<T> = { items: T[]; total: number };
+export type Review = {
+  id: string;
+  order_id: number;
+  customer_id: number;
+  amount: string;
+  currency: string;
+  level: string;
+  risk: string;
+  status: string;
+  created_at: string;
+  expires_at: string;
+  workflow_id: string;
+  version: number;
+  outcome: string;
+  refund_id: number | null;
+  payment_id: number;
+  payment_status: string;
+  order_status: string;
+  current_balance: string;
+  eligible: boolean;
+  exposure: string;
+  actions: string[];
+  can_decide: boolean;
+  reason: string;
+  products: string[];
+  executed_at: string | null;
+};
+export type Audit = {
+  approval_id: string;
+  role: string;
+  status: string;
+  actor: string;
+  created_at: string;
+  refund_id: number | null;
+  reason?: string;
+};
+export type Ticket = {
+  ticket_id: number;
+  subject: string;
+  customer: number;
+  order_id: number | null;
+  priority: string;
+  status: string;
+  date: string;
+  updated: string;
+  next_action: string | null;
+};
+export type Thread = { id: string; title: string; date: string };
+export type Step = {
+  agent: string;
+  tool: string;
+  status: string;
+  duration: number;
+  transport?: string;
+  provider?: string;
+  sources: { id: string; title: string; section: string }[];
+};
+export type Message = {
+  id: number;
+  role: string;
+  text: string;
+  date: string;
+  workflow: string;
+  steps: Step[];
+  approval?: string;
+  order?: number;
+  status: string;
+  duration?: number;
+  tokens?: number;
+};
+export type Attempt = {
+  id: string | null;
+  provider: string;
+  stage: string;
+  source: string;
+  model: string | null;
+  latency: number | null;
+  inference_ms: number | null;
+  total: number | null;
+  selection: string | null;
+  validation: string | null;
+  error: string | null;
+  health: string | null;
+  fallback: string | null;
+  cost: string | null;
+  retry: number;
+  sent: boolean;
+  agent: string;
+};
+export type Run = {
+  inference?: {
+    prompt?: string;
+    request?: string;
+    mode?: string;
+    calls?: Attempt[];
+  };
+
+  id: string;
+  conversation: string;
+  mode: string;
+  route: string;
+  model: string;
+  date: string;
+  steps: Step[];
+  status: string;
+  error: string;
+  duration?: number;
+  tokens?: number;
+  retries: number;
+};
+export type Analytics = {
+  series: { date: string; tickets: number; refunds: number }[];
+  status: Record<string, number>;
+  priority: Record<string, number>;
+  values: Record<string, string>;
+  tickets: number;
+  open: number;
+  pending: number;
+  rejected: number;
+  approved: number;
+  average: number | null;
+};
+export type Policy = {
+  id: string;
+  title: string;
+  department: string;
+  section: string;
+  version: number;
+  text: string;
+  date: string;
+  access: string;
+};
+export type EventLog = {
+  id: number;
+  created_at: string;
+  kind: string;
+  outcome: string;
+  reason: string;
+  resource: string;
+  actor_id: string | null;
+};

@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: resolveai_test
+          POSTGRES_USER: resolve_test
+          POSTGRES_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}
+        ports:
+          - 127.0.0.1:55432:5432
+        options: >-
+          --health-cmd "pg_isready -U resolve_test -d resolveai_test"
+          --health-interval 5s --health-timeout 5s --health-retries 15
+    env:
+      RESOLVE_TEST_DATABASE_URL: postgresql+psycopg://resolve_test@127.0.0.1:55432/resolveai_test
+      PGPASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}
+      PYTHON_DOTENV_DISABLED: "1"
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements-dev.txt -c constraints.txt
+      - run: python -m pip check
+      - run: python -m ruff check .
+      - run: python -m pytest -q --cov
+      - run: python eval/run_eval.py --dry-run

@@ -1,0 +1,814 @@
+{
+  "rows": [
+    {
+      "kind": "single_read",
+      "mode": "single",
+      "digest": "c132e4069f557b439833cf4c1050ccfc9db1e2da3cd5350325fba3517073bfd1",
+      "correct": true,
+      "wall_ms": 288.463,
+      "worker_ms": 16.721,
+      "sum_ms": 16.721,
+      "invocations": 1,
+      "waves": 1,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ]
+      ]
+    },
+    {
+      "kind": "single_read",
+      "mode": "multi",
+      "digest": "c132e4069f557b439833cf4c1050ccfc9db1e2da3cd5350325fba3517073bfd1",
+      "correct": true,
+      "wall_ms": 1182.169,
+      "worker_ms": 50.416,
+      "sum_ms": 50.416,
+      "invocations": 1,
+      "waves": 1,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ]
+      ]
+    },
+    {
+      "kind": "independent",
+      "mode": "multi",
+      "digest": "19cd3d6f46c6c5c32ae130400151c43b70874e3a461096a3429c707bb8e599d8",
+      "correct": true,
+      "wall_ms": 615.932,
+      "worker_ms": 181.075,
+      "sum_ms": 442.019,
+      "invocations": 3,
+      "waves": 1,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ],
+        [
+          "order.1002",
+          "payment.2"
+        ],
+        [
+          "order.1006",
+          "payment.6"
+        ]
+      ]
+    },
+    {
+      "kind": "independent",
+      "mode": "single",
+      "digest": "19cd3d6f46c6c5c32ae130400151c43b70874e3a461096a3429c707bb8e599d8",
+      "correct": true,
+      "wall_ms": 1115.123,
+      "worker_ms": 223.969,
+      "sum_ms": 223.969,
+      "invocations": 3,
+      "waves": 3,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ],
+        [
+          "order.1002",
+          "payment.2"
+        ],
+        [
+          "order.1006",
+          "payment.6"
+        ]
+      ]
+    },
+    {
+      "kind": "dependent",
+      "mode": "single",
+      "digest": "f843d098e8ec72ba37270243f910b10877056dd53926d194b27a229654d00bee",
+      "correct": true,
+      "wall_ms": 859.422,
+      "worker_ms": 175.041,
+      "sum_ms": 175.041,
+      "invocations": 2,
+      "waves": 2,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001",
+          "payment.1"
+        ],
+        [
+          "order.1001",
+          "payment.1"
+        ]
+      ]
+    },
+    {
+      "kind": "dependent",
+      "mode": "multi",
+      "digest": "f843d098e8ec72ba37270243f910b10877056dd53926d194b27a229654d00bee",
+      "correct": true,
+      "wall_ms": 992.548,
+      "worker_ms": 166.587,
+      "sum_ms": 166.587,
+      "invocations": 2,
+      "waves": 2,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001",
+          "payment.1"
+        ],
+        [
+          "order.1001",
+          "payment.1"
+        ]
+      ]
+    },
+    {
+      "kind": "fault",
+      "mode": "multi",
+      "digest": "fbd77757ca333a0c60ffc3b5621bc4b078c269fe3819a6661c921c329ae49e0d",
+      "correct": true,
+      "wall_ms": 682.112,
+      "worker_ms": 63.235,
+      "sum_ms": 105.022,
+      "invocations": 2,
+      "waves": 1,
+      "lock_errors": 0,
+      "ticket": true,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ],
+        []
+      ]
+    },
+    {
+      "kind": "fault",
+      "mode": "single",
+      "digest": "fbd77757ca333a0c60ffc3b5621bc4b078c269fe3819a6661c921c329ae49e0d",
+      "correct": true,
+      "wall_ms": 895.663,
+      "worker_ms": 67.199,
+      "sum_ms": 67.199,
+      "invocations": 2,
+      "waves": 2,
+      "lock_errors": 0,
+      "ticket": true,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ],
+        []
+      ]
+    },
+    {
+      "kind": "recovery",
+      "mode": "single",
+      "digest": "b853d425c711ebcf3fd6bc341e7a947c06ee9f8533b741c8ba0525d712c11991",
+      "correct": true,
+      "wall_ms": 916.338,
+      "worker_ms": 100.204,
+      "sum_ms": 100.204,
+      "invocations": 2,
+      "waves": 2,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": true,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ],
+        [
+          "order.1003",
+          "payment.3"
+        ]
+      ]
+    },
+    {
+      "kind": "recovery",
+      "mode": "multi",
+      "digest": "b853d425c711ebcf3fd6bc341e7a947c06ee9f8533b741c8ba0525d712c11991",
+      "correct": true,
+      "wall_ms": 479.681,
+      "worker_ms": 61.74,
+      "sum_ms": 102.091,
+      "invocations": 2,
+      "waves": 1,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": true,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ],
+        [
+          "order.1003",
+          "payment.3"
+        ]
+      ]
+    },
+    {
+      "kind": "single_read",
+      "mode": "multi",
+      "digest": "c132e4069f557b439833cf4c1050ccfc9db1e2da3cd5350325fba3517073bfd1",
+      "correct": true,
+      "wall_ms": 690.617,
+      "worker_ms": 50.003,
+      "sum_ms": 50.003,
+      "invocations": 1,
+      "waves": 1,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ]
+      ]
+    },
+    {
+      "kind": "single_read",
+      "mode": "single",
+      "digest": "c132e4069f557b439833cf4c1050ccfc9db1e2da3cd5350325fba3517073bfd1",
+      "correct": true,
+      "wall_ms": 459.02,
+      "worker_ms": 32.099,
+      "sum_ms": 32.099,
+      "invocations": 1,
+      "waves": 1,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ]
+      ]
+    },
+    {
+      "kind": "independent",
+      "mode": "single",
+      "digest": "19cd3d6f46c6c5c32ae130400151c43b70874e3a461096a3429c707bb8e599d8",
+      "correct": true,
+      "wall_ms": 1009.433,
+      "worker_ms": 185.696,
+      "sum_ms": 185.696,
+      "invocations": 3,
+      "waves": 3,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ],
+        [
+          "order.1002",
+          "payment.2"
+        ],
+        [
+          "order.1006",
+          "payment.6"
+        ]
+      ]
+    },
+    {
+      "kind": "independent",
+      "mode": "multi",
+      "digest": "19cd3d6f46c6c5c32ae130400151c43b70874e3a461096a3429c707bb8e599d8",
+      "correct": true,
+      "wall_ms": 718.135,
+      "worker_ms": 275.216,
+      "sum_ms": 608.835,
+      "invocations": 3,
+      "waves": 1,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ],
+        [
+          "order.1002",
+          "payment.2"
+        ],
+        [
+          "order.1006",
+          "payment.6"
+        ]
+      ]
+    },
+    {
+      "kind": "dependent",
+      "mode": "multi",
+      "digest": "f843d098e8ec72ba37270243f910b10877056dd53926d194b27a229654d00bee",
+      "correct": true,
+      "wall_ms": 630.354,
+      "worker_ms": 75.29,
+      "sum_ms": 75.29,
+      "invocations": 2,
+      "waves": 2,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001",
+          "payment.1"
+        ],
+        [
+          "order.1001",
+          "payment.1"
+        ]
+      ]
+    },
+    {
+      "kind": "dependent",
+      "mode": "single",
+      "digest": "f843d098e8ec72ba37270243f910b10877056dd53926d194b27a229654d00bee",
+      "correct": true,
+      "wall_ms": 765.193,
+      "worker_ms": 135.74,
+      "sum_ms": 135.74,
+      "invocations": 2,
+      "waves": 2,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001",
+          "payment.1"
+        ],
+        [
+          "order.1001",
+          "payment.1"
+        ]
+      ]
+    },
+    {
+      "kind": "fault",
+      "mode": "single",
+      "digest": "fbd77757ca333a0c60ffc3b5621bc4b078c269fe3819a6661c921c329ae49e0d",
+      "correct": true,
+      "wall_ms": 407.705,
+      "worker_ms": 33.61,
+      "sum_ms": 33.61,
+      "invocations": 2,
+      "waves": 2,
+      "lock_errors": 0,
+      "ticket": true,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ],
+        []
+      ]
+    },
+    {
+      "kind": "fault",
+      "mode": "multi",
+      "digest": "fbd77757ca333a0c60ffc3b5621bc4b078c269fe3819a6661c921c329ae49e0d",
+      "correct": true,
+      "wall_ms": 530.176,
+      "worker_ms": 55.6,
+      "sum_ms": 96.705,
+      "invocations": 2,
+      "waves": 1,
+      "lock_errors": 0,
+      "ticket": true,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ],
+        []
+      ]
+    },
+    {
+      "kind": "recovery",
+      "mode": "multi",
+      "digest": "b853d425c711ebcf3fd6bc341e7a947c06ee9f8533b741c8ba0525d712c11991",
+      "correct": true,
+      "wall_ms": 953.294,
+      "worker_ms": 81.918,
+      "sum_ms": 118.395,
+      "invocations": 2,
+      "waves": 1,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": true,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ],
+        [
+          "order.1003",
+          "payment.3"
+        ]
+      ]
+    },
+    {
+      "kind": "recovery",
+      "mode": "single",
+      "digest": "b853d425c711ebcf3fd6bc341e7a947c06ee9f8533b741c8ba0525d712c11991",
+      "correct": true,
+      "wall_ms": 598.393,
+      "worker_ms": 52.907,
+      "sum_ms": 52.907,
+      "invocations": 2,
+      "waves": 2,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": true,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ],
+        [
+          "order.1003",
+          "payment.3"
+        ]
+      ]
+    },
+    {
+      "kind": "single_read",
+      "mode": "single",
+      "digest": "c132e4069f557b439833cf4c1050ccfc9db1e2da3cd5350325fba3517073bfd1",
+      "correct": true,
+      "wall_ms": 662.623,
+      "worker_ms": 64.112,
+      "sum_ms": 64.112,
+      "invocations": 1,
+      "waves": 1,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ]
+      ]
+    },
+    {
+      "kind": "single_read",
+      "mode": "multi",
+      "digest": "c132e4069f557b439833cf4c1050ccfc9db1e2da3cd5350325fba3517073bfd1",
+      "correct": true,
+      "wall_ms": 593.542,
+      "worker_ms": 46.343,
+      "sum_ms": 46.343,
+      "invocations": 1,
+      "waves": 1,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ]
+      ]
+    },
+    {
+      "kind": "independent",
+      "mode": "multi",
+      "digest": "19cd3d6f46c6c5c32ae130400151c43b70874e3a461096a3429c707bb8e599d8",
+      "correct": true,
+      "wall_ms": 434.025,
+      "worker_ms": 155.153,
+      "sum_ms": 300.05,
+      "invocations": 3,
+      "waves": 1,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ],
+        [
+          "order.1002",
+          "payment.2"
+        ],
+        [
+          "order.1006",
+          "payment.6"
+        ]
+      ]
+    },
+    {
+      "kind": "independent",
+      "mode": "single",
+      "digest": "19cd3d6f46c6c5c32ae130400151c43b70874e3a461096a3429c707bb8e599d8",
+      "correct": true,
+      "wall_ms": 1011.626,
+      "worker_ms": 181.208,
+      "sum_ms": 181.208,
+      "invocations": 3,
+      "waves": 3,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ],
+        [
+          "order.1002",
+          "payment.2"
+        ],
+        [
+          "order.1006",
+          "payment.6"
+        ]
+      ]
+    },
+    {
+      "kind": "dependent",
+      "mode": "single",
+      "digest": "f843d098e8ec72ba37270243f910b10877056dd53926d194b27a229654d00bee",
+      "correct": true,
+      "wall_ms": 750.807,
+      "worker_ms": 118.9,
+      "sum_ms": 118.9,
+      "invocations": 2,
+      "waves": 2,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001",
+          "payment.1"
+        ],
+        [
+          "order.1001",
+          "payment.1"
+        ]
+      ]
+    },
+    {
+      "kind": "dependent",
+      "mode": "multi",
+      "digest": "f843d098e8ec72ba37270243f910b10877056dd53926d194b27a229654d00bee",
+      "correct": true,
+      "wall_ms": 521.503,
+      "worker_ms": 91.664,
+      "sum_ms": 91.664,
+      "invocations": 2,
+      "waves": 2,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001",
+          "payment.1"
+        ],
+        [
+          "order.1001",
+          "payment.1"
+        ]
+      ]
+    },
+    {
+      "kind": "fault",
+      "mode": "multi",
+      "digest": "fbd77757ca333a0c60ffc3b5621bc4b078c269fe3819a6661c921c329ae49e0d",
+      "correct": true,
+      "wall_ms": 698.565,
+      "worker_ms": 56.424,
+      "sum_ms": 104.527,
+      "invocations": 2,
+      "waves": 1,
+      "lock_errors": 0,
+      "ticket": true,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ],
+        []
+      ]
+    },
+    {
+      "kind": "fault",
+      "mode": "single",
+      "digest": "fbd77757ca333a0c60ffc3b5621bc4b078c269fe3819a6661c921c329ae49e0d",
+      "correct": true,
+      "wall_ms": 1045.473,
+      "worker_ms": 50.915,
+      "sum_ms": 50.915,
+      "invocations": 2,
+      "waves": 2,
+      "lock_errors": 0,
+      "ticket": true,
+      "recovered": false,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ],
+        []
+      ]
+    },
+    {
+      "kind": "recovery",
+      "mode": "single",
+      "digest": "b853d425c711ebcf3fd6bc341e7a947c06ee9f8533b741c8ba0525d712c11991",
+      "correct": true,
+      "wall_ms": 1087.723,
+      "worker_ms": 88.294,
+      "sum_ms": 88.294,
+      "invocations": 2,
+      "waves": 2,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": true,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ],
+        [
+          "order.1003",
+          "payment.3"
+        ]
+      ]
+    },
+    {
+      "kind": "recovery",
+      "mode": "multi",
+      "digest": "b853d425c711ebcf3fd6bc341e7a947c06ee9f8533b741c8ba0525d712c11991",
+      "correct": true,
+      "wall_ms": 712.844,
+      "worker_ms": 138.087,
+      "sum_ms": 200.448,
+      "invocations": 2,
+      "waves": 1,
+      "lock_errors": 0,
+      "ticket": false,
+      "recovered": true,
+      "routing_calls": 1,
+      "evidence": [
+        [
+          "order.1001"
+        ],
+        [
+          "order.1003",
+          "payment.3"
+        ]
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "kind": "single_read",
+      "mode": "single",
+      "passed": 3,
+      "wall_ms": 459.02,
+      "worker_ms": 32.099,
+      "sum_ms": 32.099,
+      "invocations": 1,
+      "waves": 1
+    },
+    {
+      "kind": "single_read",
+      "mode": "multi",
+      "passed": 3,
+      "wall_ms": 690.617,
+      "worker_ms": 50.003,
+      "sum_ms": 50.003,
+      "invocations": 1,
+      "waves": 1
+    },
+    {
+      "kind": "independent",
+      "mode": "single",
+      "passed": 3,
+      "wall_ms": 1011.626,
+      "worker_ms": 185.696,
+      "sum_ms": 185.696,
+      "invocations": 3,
+      "waves": 3
+    },
+    {
+      "kind": "independent",
+      "mode": "multi",
+      "passed": 3,
+      "wall_ms": 615.932,
+      "worker_ms": 181.075,
+      "sum_ms": 442.019,
+      "invocations": 3,
+      "waves": 1
+    },
+    {
+      "kind": "dependent",
+      "mode": "single",
+      "passed": 3,
+      "wall_ms": 765.193,
+      "worker_ms": 135.74,
+      "sum_ms": 135.74,
+      "invocations": 2,
+      "waves": 2
+    },
+    {
+      "kind": "dependent",
+      "mode": "multi",
+      "passed": 3,
+      "wall_ms": 630.354,
+      "worker_ms": 91.664,
+      "sum_ms": 91.664,
+      "invocations": 2,
+      "waves": 2
+    },
+    {
+      "kind": "fault",
+      "mode": "single",
+      "passed": 3,
+      "wall_ms": 895.663,
+      "worker_ms": 50.915,
+      "sum_ms": 50.915,
+      "invocations": 2,
+      "waves": 2
+    },
+    {
+      "kind": "fault",
+      "mode": "multi",
+      "passed": 3,
+      "wall_ms": 682.112,
+      "worker_ms": 56.424,
+      "sum_ms": 104.527,
+      "invocations": 2,
+      "waves": 1
+    },
+    {
+      "kind": "recovery",
+      "mode": "single",
+      "passed": 3,
+      "wall_ms": 916.338,
+      "worker_ms": 88.294,
+      "sum_ms": 88.294,
+      "invocations": 2,
+      "waves": 2
+    },
+    {
+      "kind": "recovery",
+      "mode": "multi",
+      "passed": 3,
+      "wall_ms": 712.844,
+      "worker_ms": 81.918,
+      "sum_ms": 118.395,
+      "invocations": 2,
+      "waves": 1
+    }
+  ]
+}

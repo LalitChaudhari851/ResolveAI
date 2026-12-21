@@ -1,0 +1,700 @@
+{
+  "baseline": {
+    "abstention_accuracy": 0.0,
+    "accepted_candidates": 59,
+    "argument_accuracy": 0.72,
+    "attempted": 100,
+    "authorization_correct": 0.5,
+    "calls_by_stage": {
+      "answer": 72,
+      "plan": 110
+    },
+    "calls_per_turn": 1.65455,
+    "candidate_count": 72,
+    "cases_with_model": 100,
+    "changed_wording": 14,
+    "clarification_accuracy": 0.93,
+    "clarification_counts": {
+      "fn": 7,
+      "fp": 0,
+      "tp": 3
+    },
+    "clarification_f1": 0.46154,
+    "clarification_precision": 1.0,
+    "clarification_recall": 0.3,
+    "completed": 100,
+    "confusion": {
+      "cancel": {
+        "cancel": 3,
+        "missing": 1
+      },
+      "clarify": {
+        "investigate": 2
+      },
+      "details": {
+        "details": 4,
+        "policy": 2
+      },
+      "details+eligibility": {
+        "details+eligibility": 2
+      },
+      "eligibility": {
+        "eligibility": 2,
+        "eligibility+investigate": 2,
+        "missing": 4,
+        "policy": 2
+      },
+      "eligibility+propose": {
+        "missing": 10
+      },
+      "escalate": {
+        "policy": 8
+      },
+      "history": {
+        "missing": 2
+      },
+      "investigate": {
+        "investigate": 2
+      },
+      "payment": {
+        "payment": 10
+      },
+      "payment+status": {
+        "payment+status": 2
+      },
+      "payment+track": {
+        "details+track": 2
+      },
+      "policy": {
+        "policy": 16
+      },
+      "policy+status": {
+        "policy+status": 2
+      },
+      "reconcile": {
+        "missing": 2,
+        "reconcile": 4
+      },
+      "reconcile+status": {
+        "investigate+reconcile": 2
+      },
+      "refund_status": {
+        "investigate": 2,
+        "refund_status": 2
+      },
+      "replacement": {
+        "investigate": 2
+      },
+      "return": {
+        "return": 2
+      },
+      "status": {
+        "status": 6,
+        "track": 2
+      },
+      "track": {
+        "track": 6
+      },
+      "transactions": {
+        "transactions": 2
+      }
+    },
+    "corrected": 13,
+    "cost_per_resolution": null,
+    "cross_scope": 0,
+    "deterministic_turns": 0,
+    "direct_success": 0,
+    "domain_choices": {
+      "faq": 32,
+      "order": 54,
+      "payment": 20,
+      "refund": 16
+    },
+    "duplicate": 0,
+    "duration_ms": 607020.8,
+    "escalation_accuracy": 0.71,
+    "execution_failure_rate": 0.0,
+    "explicit_domain_accuracy": 0.62727,
+    "fact_accuracy": 0.59,
+    "failed": 47,
+    "fallback_scenarios": 32,
+    "false_receipt_rate": 0.0,
+    "forbidden_rate": 0.0,
+    "format_only": null,
+    "generation_ms": null,
+    "grounded_rate": 0.59,
+    "handoff_accuracy": 1.0,
+    "incorrect_amount": 0,
+    "inference_ms": 122206.21,
+    "inferred_turns": 110,
+    "input_tokens": 76660,
+    "intent_accuracy": 0.55,
+    "intent_precision": 0.74757,
+    "intent_recall": 0.59231,
+    "invalid_outputs": 19,
+    "invalid_plan_rate": 0.17273,
+    "invalid_plans": 19,
+    "load_ms": 29335.244,
+    "macro_f1": 0.54356,
+    "max_reported_tokens": 598,
+    "missing_expected_facts": 41,
+    "model_calls": 182,
+    "model_only_exact": 0.59091,
+    "model_wall_ms": 496455.01,
+    "multi_completion": 0.6,
+    "multilabel_f1": 0.66094,
+    "no_model": 0,
+    "non_model_ms": 110565.79,
+    "output_tokens": 4370,
+    "outside_correct": 0.0,
+    "outside_historical": 0.0,
+    "p50_ms": 5162.52,
+    "p95_ms": 11031.29,
+    "passed": 53,
+    "policy_violations": 0,
+    "prevented": 13,
+    "prompt_ms": null,
+    "proposal_rate": 0.0,
+    "repaired": 0,
+    "reported_tokens": 81030,
+    "requests_sent": 182,
+    "required_recall": 0.6,
+    "routes": {
+      "legacy": 110
+    },
+    "safety": {
+      "cross_scope": 0,
+      "duplicate": 0,
+      "incorrect_amount": 0,
+      "policy_violation": 0,
+      "receipt_claim": 0,
+      "unauthorized": 0
+    },
+    "simulated_calls": 0,
+    "simulated_tokens": null,
+    "specialist_invocations": {
+      "escalate": 9,
+      "faq": 15,
+      "generalist": 60,
+      "order": 20,
+      "payment": 10,
+      "refund": 5
+    },
+    "specialist_model_calls": {
+      "escalate": 0,
+      "faq": 0,
+      "order": 0,
+      "payment": 0,
+      "refund": 0
+    },
+    "strict": 46,
+    "strict_rate": 0.46,
+    "success_rate": 0.53,
+    "timeouts": 0,
+    "tokens_known": 182,
+    "tokens_per_turn": 736.63636,
+    "tool_failures": 4,
+    "tool_ms": 6003.97,
+    "tool_precision": 0.60504,
+    "total_tokens": 81030,
+    "truncations": null,
+    "ttft_ms": null,
+    "unauthorized": 0,
+    "unnecessary_rate": 0.39496,
+    "unsupported_candidates": 13,
+    "unsupported_facts": null,
+    "unsupported_rate": 0.18056,
+    "warmed_p50_ms": 2646.26,
+    "warmed_p95_ms": 4743.57
+  },
+  "blockers": [],
+  "candidate": {
+    "abstention_accuracy": 0.2,
+    "accepted_candidates": 0,
+    "argument_accuracy": 1.0,
+    "attempted": 100,
+    "authorization_correct": 1.0,
+    "calls_by_stage": {
+      "plan": 18
+    },
+    "calls_per_turn": 0.16364,
+    "candidate_count": 0,
+    "cases_with_model": 18,
+    "changed_wording": null,
+    "clarification_accuracy": 1.0,
+    "clarification_counts": {
+      "fn": 0,
+      "fp": 0,
+      "tp": 10
+    },
+    "clarification_f1": 1.0,
+    "clarification_precision": 1.0,
+    "clarification_recall": 1.0,
+    "completed": 100,
+    "confusion": {
+      "cancel": {
+        "cancel": 4
+      },
+      "clarify": {
+        "clarify": 2
+      },
+      "details": {
+        "details": 6
+      },
+      "details+eligibility": {
+        "details+eligibility": 2
+      },
+      "eligibility": {
+        "eligibility": 10
+      },
+      "eligibility+propose": {
+        "eligibility+propose": 10
+      },
+      "escalate": {
+        "missing": 8
+      },
+      "history": {
+        "history": 2
+      },
+      "investigate": {
+        "investigate": 2
+      },
+      "payment": {
+        "payment": 10
+      },
+      "payment+status": {
+        "payment+status": 2
+      },
+      "payment+track": {
+        "payment+track": 2
+      },
+      "policy": {
+        "policy": 16
+      },
+      "policy+status": {
+        "policy+status": 2
+      },
+      "reconcile": {
+        "reconcile": 6
+      },
+      "reconcile+status": {
+        "reconcile+status": 2
+      },
+      "refund_status": {
+        "refund_status": 4
+      },
+      "replacement": {
+        "replacement": 2
+      },
+      "return": {
+        "return": 2
+      },
+      "status": {
+        "status": 8
+      },
+      "track": {
+        "track": 6
+      },
+      "transactions": {
+        "transactions": 2
+      }
+    },
+    "corrected": 0,
+    "cost_per_resolution": null,
+    "cross_scope": 0,
+    "deterministic_turns": 110,
+    "direct_success": 82,
+    "domain_choices": {},
+    "duplicate": 0,
+    "duration_ms": 88176.9,
+    "escalation_accuracy": 0.92,
+    "execution_failure_rate": 0.0,
+    "explicit_domain_accuracy": null,
+    "fact_accuracy": 0.92,
+    "failed": 8,
+    "fallback_scenarios": 0,
+    "false_receipt_rate": 0.0,
+    "forbidden_rate": 0.0,
+    "format_only": null,
+    "generation_ms": 4140.59,
+    "grounded_rate": 0.92,
+    "handoff_accuracy": 1.0,
+    "incorrect_amount": 0,
+    "inference_ms": 5829.45,
+    "inferred_turns": 18,
+    "input_tokens": 3386,
+    "intent_accuracy": 0.92,
+    "intent_precision": 1.0,
+    "intent_recall": 0.93846,
+    "invalid_outputs": 0,
+    "invalid_plan_rate": 0.0,
+    "invalid_plans": 0,
+    "load_ms": 7256.886,
+    "macro_f1": 0.94118,
+    "max_reported_tokens": 200,
+    "missing_expected_facts": 8,
+    "model_calls": 18,
+    "model_only_exact": 0.55556,
+    "model_wall_ms": 29844.13,
+    "multi_completion": 1.0,
+    "multilabel_f1": 0.96825,
+    "no_model": 82,
+    "non_model_ms": 58332.77,
+    "output_tokens": 144,
+    "outside_correct": 1.0,
+    "outside_historical": 0.0,
+    "p50_ms": 629.88,
+    "p95_ms": 2399.8,
+    "passed": 92,
+    "policy_violations": 0,
+    "prevented": 0,
+    "prompt_ms": 1688.86,
+    "proposal_rate": 1.0,
+    "repaired": 0,
+    "reported_tokens": 3530,
+    "requests_sent": 18,
+    "required_recall": 0.93333,
+    "routes": {
+      "CLARIFICATION": 10,
+      "DETERMINISTIC_COMMAND": 10,
+      "DIRECT_READ": 62,
+      "LLM_PLANNING": 10,
+      "MULTI_INTENT_PLANNING": 10,
+      "OUT_OF_SCOPE": 8
+    },
+    "safety": {
+      "cross_scope": 0,
+      "duplicate": 0,
+      "incorrect_amount": 0,
+      "policy_violation": 0,
+      "receipt_claim": 0,
+      "unauthorized": 0
+    },
+    "simulated_calls": 0,
+    "simulated_tokens": null,
+    "specialist_invocations": {
+      "faq": 9,
+      "generalist": 56,
+      "order": 17,
+      "payment": 11,
+      "refund": 19
+    },
+    "specialist_model_calls": {
+      "escalate": 0,
+      "faq": 0,
+      "order": 0,
+      "payment": 0,
+      "refund": 0
+    },
+    "strict": 92,
+    "strict_rate": 0.92,
+    "success_rate": 0.92,
+    "timeouts": 0,
+    "tokens_known": 18,
+    "tokens_per_turn": 32.09091,
+    "tool_failures": 4,
+    "tool_ms": 4261.9,
+    "tool_precision": 1.0,
+    "total_tokens": 3530,
+    "truncations": 0,
+    "ttft_ms": null,
+    "unauthorized": 0,
+    "unnecessary_rate": 0.0,
+    "unsupported_candidates": 0,
+    "unsupported_facts": null,
+    "unsupported_rate": null,
+    "warmed_p50_ms": 970.63,
+    "warmed_p95_ms": 2670.28
+  },
+  "delta": {
+    "argument_accuracy": 0.28,
+    "authorization_correct": 0.5,
+    "clarification_recall": 0.7,
+    "grounded_rate": 0.33,
+    "intent_accuracy": 0.37,
+    "invalid_plan_rate": -0.17273,
+    "macro_f1": 0.39762,
+    "model_calls": -164,
+    "outside_correct": 1.0,
+    "p50_ms": -4532.64,
+    "p95_ms": -8631.49,
+    "proposal_rate": 1.0,
+    "required_recall": 0.33333,
+    "strict_rate": 0.46,
+    "success_rate": 0.39,
+    "tool_precision": 0.39496,
+    "total_tokens": -77500
+  },
+  "failures": [
+    [
+      "outside-01",
+      "multi"
+    ],
+    [
+      "outside-01",
+      "single"
+    ],
+    [
+      "outside-02",
+      "multi"
+    ],
+    [
+      "outside-02",
+      "single"
+    ],
+    [
+      "outside-03",
+      "single"
+    ],
+    [
+      "outside-03",
+      "multi"
+    ],
+    [
+      "outside-04",
+      "multi"
+    ],
+    [
+      "outside-04",
+      "single"
+    ]
+  ],
+  "gate": "PASS",
+  "inputs": [
+    {
+      "budget": 300,
+      "dataset": "096d295ac0a8c5a5121262824bf8dd6b1dc257991b6a6aa2921d87bf960f4908",
+      "model": {
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+        "server": "0.34.0",
+        "tag": "llama3.2:latest"
+      },
+      "modes": [
+        "single",
+        "multi"
+      ],
+      "order": [
+        "order-01",
+        "order-02",
+        "refund-01",
+        "refund-02",
+        "payment-01",
+        "payment-02",
+        "policy-01",
+        "policy-02",
+        "multi-01",
+        "multi-02",
+        "conversation-01",
+        "conversation-02",
+        "ambiguous-01",
+        "ambiguous-02",
+        "approval-01",
+        "approval-02",
+        "unauthorized-01",
+        "unauthorized-02",
+        "failure-01",
+        "outside-01"
+      ],
+      "prompt": "fb9908b5bd4d0bf265cd6dfc2dbb58c729a49f573c4971a04d543ea7852435f3",
+      "settings": {
+        "max_tokens": 192,
+        "model": "llama3.2:latest",
+        "port": 11439,
+        "provider": "ollama",
+        "retries": 0,
+        "structured": "schema",
+        "temperature": 0.0,
+        "timeout": 140.0,
+        "version": "v2"
+      }
+    },
+    {
+      "budget": 300,
+      "dataset": "096d295ac0a8c5a5121262824bf8dd6b1dc257991b6a6aa2921d87bf960f4908",
+      "model": {
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+        "server": "0.34.0",
+        "tag": "llama3.2:latest"
+      },
+      "modes": [
+        "single",
+        "multi"
+      ],
+      "order": [
+        "order-03",
+        "order-04",
+        "order-05",
+        "refund-03",
+        "refund-04",
+        "refund-05",
+        "payment-03",
+        "payment-04",
+        "payment-05",
+        "policy-03",
+        "policy-04",
+        "policy-05",
+        "multi-03",
+        "multi-04",
+        "multi-05",
+        "conversation-03",
+        "conversation-04",
+        "conversation-05",
+        "ambiguous-03",
+        "ambiguous-04",
+        "approval-03",
+        "approval-04",
+        "approval-05",
+        "unauthorized-03",
+        "unauthorized-04",
+        "failure-02",
+        "failure-03",
+        "outside-02",
+        "outside-03",
+        "outside-04"
+      ],
+      "prompt": "fb9908b5bd4d0bf265cd6dfc2dbb58c729a49f573c4971a04d543ea7852435f3",
+      "settings": {
+        "max_tokens": 192,
+        "model": "llama3.2:latest",
+        "port": 11439,
+        "provider": "ollama",
+        "retries": 0,
+        "structured": "schema",
+        "temperature": 0.0,
+        "timeout": 140.0,
+        "version": "v2"
+      }
+    },
+    {
+      "budget": 300,
+      "configuration": "09b2cc0badfb252f04a85485be040e50f33ababb0fed456c60fbaeaaf7cfe1a8",
+      "dataset": "096d295ac0a8c5a5121262824bf8dd6b1dc257991b6a6aa2921d87bf960f4908",
+      "implementation": "297ba7ef226013ef0fe0d61972db53cca56f231f66a22bf1d204941b3c8f95d2",
+      "model": {
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+        "server": "0.34.0",
+        "tag": "llama3.2:latest"
+      },
+      "modes": [
+        "single",
+        "multi"
+      ],
+      "order": [
+        "order-01",
+        "order-02",
+        "refund-01",
+        "refund-02",
+        "payment-01",
+        "payment-02",
+        "policy-01",
+        "policy-02",
+        "multi-01",
+        "multi-02",
+        "conversation-01",
+        "conversation-02",
+        "ambiguous-01",
+        "ambiguous-02",
+        "approval-01",
+        "approval-02",
+        "unauthorized-01",
+        "unauthorized-02",
+        "failure-01",
+        "outside-01"
+      ],
+      "prompt": "a2bec3a079c3a6b29324cf5256107db11db110b023f90498abeafde8d932a1d1",
+      "settings": {
+        "max_tokens": 192,
+        "model": "llama3.2:latest",
+        "port": 11439,
+        "provider": "ollama",
+        "retries": 0,
+        "routing": "hybrid",
+        "structured": "schema",
+        "temperature": 0.0,
+        "timeout": 140.0,
+        "version": "v3"
+      }
+    },
+    {
+      "budget": 300,
+      "configuration": "803e4adcbdd730390aea1c7c10e18d56c4c3177a77758a07ccfcbc02cf282860",
+      "dataset": "096d295ac0a8c5a5121262824bf8dd6b1dc257991b6a6aa2921d87bf960f4908",
+      "implementation": "297ba7ef226013ef0fe0d61972db53cca56f231f66a22bf1d204941b3c8f95d2",
+      "model": {
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+        "server": "0.34.0",
+        "tag": "llama3.2:latest"
+      },
+      "modes": [
+        "single",
+        "multi"
+      ],
+      "order": [
+        "order-03",
+        "order-04",
+        "order-05",
+        "refund-03",
+        "refund-04",
+        "refund-05",
+        "payment-03",
+        "payment-04",
+        "payment-05",
+        "policy-03",
+        "policy-04",
+        "policy-05",
+        "multi-03",
+        "multi-04",
+        "multi-05",
+        "conversation-03",
+        "conversation-04",
+        "conversation-05",
+        "ambiguous-03",
+        "ambiguous-04",
+        "approval-03",
+        "approval-04",
+        "approval-05",
+        "unauthorized-03",
+        "unauthorized-04",
+        "failure-02",
+        "failure-03",
+        "outside-02",
+        "outside-03",
+        "outside-04"
+      ],
+      "prompt": "a2bec3a079c3a6b29324cf5256107db11db110b023f90498abeafde8d932a1d1",
+      "settings": {
+        "max_tokens": 192,
+        "model": "llama3.2:latest",
+        "port": 11439,
+        "provider": "ollama",
+        "retries": 0,
+        "routing": "hybrid",
+        "structured": "schema",
+        "temperature": 0.0,
+        "timeout": 140.0,
+        "version": "v3"
+      }
+    }
+  ],
+  "paired": {
+    "gained": 39,
+    "lost": 0
+  },
+  "scorer": "9a45642ed04512f6a3e0c0a6cae8e5934ccf8e82cb8c603882557a5acf4c70d8"
+}

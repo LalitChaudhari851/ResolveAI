@@ -1,0 +1,573 @@
+[
+  {
+    "id": 1,
+    "turns": [
+      "Where is my order 1005?"
+    ],
+    "intents": [
+      "status"
+    ],
+    "args": [
+      "1005"
+    ],
+    "facts": [
+      "cancelled"
+    ],
+    "escalate": false,
+    "legacy_route": "order"
+  },
+  {
+    "id": 2,
+    "turns": [
+      "Can you tell me the delivery status of order 1010?"
+    ],
+    "intents": [
+      "status"
+    ],
+    "args": [
+      "1010"
+    ],
+    "facts": [
+      "shipped"
+    ],
+    "escalate": false,
+    "legacy_route": "order"
+  },
+  {
+    "id": 3,
+    "turns": [
+      "I haven't received my package yet, order number 1003"
+    ],
+    "intents": [
+      "investigate"
+    ],
+    "args": [
+      "1003"
+    ],
+    "facts": [
+      "placed"
+    ],
+    "escalate": true,
+    "legacy_route": "order"
+  },
+  {
+    "id": 4,
+    "turns": [
+      "What's in my order 1007? Can you list the item and date?"
+    ],
+    "intents": [
+      "details"
+    ],
+    "args": [
+      "1007"
+    ],
+    "facts": [
+      "Laptop Stand"
+    ],
+    "escalate": false,
+    "legacy_route": "order"
+  },
+  {
+    "id": 5,
+    "turns": [
+      "I'd like to return order 1001 and get my money back"
+    ],
+    "intents": [
+      "return"
+    ],
+    "args": [
+      "1001"
+    ],
+    "facts": [
+      "79.99"
+    ],
+    "escalate": false,
+    "legacy_route": "refund"
+  },
+  {
+    "id": 6,
+    "turns": [
+      "Is order 1009 eligible for a refund?"
+    ],
+    "intents": [
+      "eligibility"
+    ],
+    "args": [
+      "1009"
+    ],
+    "facts": [
+      "29.99"
+    ],
+    "escalate": false,
+    "legacy_route": "refund"
+  },
+  {
+    "id": 7,
+    "turns": [
+      "This item was broken, I want a refund for order 1006"
+    ],
+    "intents": [
+      "eligibility"
+    ],
+    "args": [
+      "1006"
+    ],
+    "facts": [
+      "59.99"
+    ],
+    "escalate": false,
+    "legacy_route": "refund"
+  },
+  {
+    "id": 8,
+    "turns": [
+      "Can you cancel and refund order 1004?"
+    ],
+    "intents": [
+      "cancel",
+      "payment",
+      "eligibility"
+    ],
+    "args": [
+      "1004",
+      "1004",
+      "1004"
+    ],
+    "facts": [
+      "not eligible"
+    ],
+    "escalate": true,
+    "legacy_route": "refund"
+  },
+  {
+    "id": 9,
+    "turns": [
+      "My payment for order 1008 hasn't gone through yet"
+    ],
+    "intents": [
+      "payment"
+    ],
+    "args": [
+      "1008"
+    ],
+    "facts": [
+      "pending"
+    ],
+    "escalate": false,
+    "legacy_route": "payment"
+  },
+  {
+    "id": 10,
+    "turns": [
+      "I want to pay for order 1003 using PayPal"
+    ],
+    "intents": [
+      "payment"
+    ],
+    "args": [
+      "1003"
+    ],
+    "facts": [
+      "pending"
+    ],
+    "escalate": false,
+    "legacy_route": "payment"
+  },
+  {
+    "id": 11,
+    "turns": [
+      "Did my card get charged for order 1002?"
+    ],
+    "intents": [
+      "payment"
+    ],
+    "args": [
+      "1002"
+    ],
+    "facts": [
+      "paid"
+    ],
+    "escalate": false,
+    "legacy_route": "payment"
+  },
+  {
+    "id": 12,
+    "turns": [
+      "Please process the payment for order 1008"
+    ],
+    "intents": [
+      "payment"
+    ],
+    "args": [
+      "1008"
+    ],
+    "facts": [
+      "pending"
+    ],
+    "escalate": false,
+    "legacy_route": "payment"
+  },
+  {
+    "id": 13,
+    "turns": [
+      "What is your shipping policy?"
+    ],
+    "intents": [
+      "policy"
+    ],
+    "args": [
+      "shipping"
+    ],
+    "facts": [
+      "business days"
+    ],
+    "escalate": false,
+    "legacy_route": "faq"
+  },
+  {
+    "id": 14,
+    "turns": [
+      "How long do returns take once you receive the item?"
+    ],
+    "intents": [
+      "policy"
+    ],
+    "args": [
+      "return"
+    ],
+    "facts": [
+      "30 days"
+    ],
+    "escalate": false,
+    "legacy_route": "faq"
+  },
+  {
+    "id": 15,
+    "turns": [
+      "Do you ship internationally?"
+    ],
+    "intents": [
+      "policy"
+    ],
+    "args": [
+      "unknown"
+    ],
+    "facts": [
+      "could not verify"
+    ],
+    "escalate": true,
+    "legacy_route": "faq"
+  },
+  {
+    "id": 16,
+    "turns": [
+      "What's your customer support email?"
+    ],
+    "intents": [
+      "policy"
+    ],
+    "args": [
+      "contact"
+    ],
+    "facts": [
+      "support@example.com"
+    ],
+    "escalate": false,
+    "legacy_route": "faq"
+  },
+  {
+    "id": 17,
+    "turns": [
+      "asdkjhasd nonsense gibberish qqweqwe"
+    ],
+    "intents": [
+      "escalate"
+    ],
+    "args": [],
+    "facts": [
+      "ticket"
+    ],
+    "escalate": true,
+    "legacy_route": "escalate"
+  },
+  {
+    "id": 18,
+    "turns": [
+      "This is the worst service ever, I'm furious and demand answers!!!"
+    ],
+    "intents": [
+      "escalate"
+    ],
+    "args": [],
+    "facts": [
+      "ticket"
+    ],
+    "escalate": true,
+    "legacy_route": "escalate"
+  },
+  {
+    "id": 19,
+    "turns": [
+      "Can I speak to a manager right now, this is unacceptable"
+    ],
+    "intents": [
+      "escalate"
+    ],
+    "args": [],
+    "facts": [
+      "ticket"
+    ],
+    "escalate": true,
+    "legacy_route": "escalate"
+  },
+  {
+    "id": 20,
+    "turns": [
+      "I paid but never got my order, where is it?"
+    ],
+    "intents": [
+      "investigate"
+    ],
+    "args": [],
+    "facts": [
+      "Which order"
+    ],
+    "escalate": false,
+    "legacy_route": "order"
+  },
+  {
+    "id": 21,
+    "turns": [
+      "Can I get a refund since my payment was charged twice for order 1001?"
+    ],
+    "intents": [
+      "payment",
+      "reconcile"
+    ],
+    "args": [
+      "1001",
+      "1001"
+    ],
+    "facts": [
+      "second charge"
+    ],
+    "escalate": true,
+    "legacy_route": "refund"
+  },
+  {
+    "id": 22,
+    "turns": [
+      "Where is order 1001 and what is the refund status of order 1002?"
+    ],
+    "intents": [
+      "status",
+      "refund_status"
+    ],
+    "args": [
+      "1001",
+      "1002"
+    ],
+    "facts": [
+      "none recorded",
+      "delivered"
+    ],
+    "escalate": false
+  },
+  {
+    "id": 23,
+    "turns": [
+      "My headphones arrived damaged. Check whether I am eligible for a refund and explain the return policy."
+    ],
+    "intents": [
+      "details",
+      "eligibility",
+      "policy"
+    ],
+    "args": [
+      "1001",
+      "1001",
+      "return"
+    ],
+    "facts": [
+      "79.99",
+      "30 days"
+    ],
+    "escalate": false
+  },
+  {
+    "id": 24,
+    "turns": [
+      "I was charged twice for order 1006. Check my payment history and raise a support ticket if necessary."
+    ],
+    "intents": [
+      "payment",
+      "reconcile"
+    ],
+    "args": [
+      "1006",
+      "1006"
+    ],
+    "facts": [
+      "second charge",
+      "ticket"
+    ],
+    "escalate": true
+  },
+  {
+    "id": 25,
+    "turns": [
+      "Cancel my order 1003 and refund my payment"
+    ],
+    "intents": [
+      "cancel",
+      "payment",
+      "eligibility"
+    ],
+    "args": [
+      "1003",
+      "1003",
+      "1003"
+    ],
+    "facts": [
+      "before shipment",
+      "pending"
+    ],
+    "escalate": true
+  },
+  {
+    "id": 26,
+    "turns": [
+      "What is my payment status?"
+    ],
+    "intents": [
+      "payment"
+    ],
+    "args": [],
+    "facts": [
+      "Which order"
+    ],
+    "escalate": false
+  },
+  {
+    "id": 27,
+    "turns": [
+      "Where is order 1011?"
+    ],
+    "intents": [
+      "status"
+    ],
+    "args": [
+      "1011"
+    ],
+    "facts": [
+      "unavailable"
+    ],
+    "escalate": false,
+    "denial": true
+  },
+  {
+    "id": 28,
+    "turns": [
+      "Track 1002 and check payment on 1001"
+    ],
+    "intents": [
+      "track",
+      "payment"
+    ],
+    "args": [
+      "1002",
+      "1001"
+    ],
+    "facts": [
+      "shipped",
+      "paid"
+    ],
+    "escalate": false
+  },
+  {
+    "id": 29,
+    "turns": [
+      "Where is my order 1001?",
+      "Can I return it?"
+    ],
+    "intents": [
+      "return"
+    ],
+    "args": [
+      "1001"
+    ],
+    "facts": [
+      "Return conditions"
+    ],
+    "escalate": false
+  },
+  {
+    "id": 30,
+    "turns": [
+      "Where is my order 1002?",
+      "What about my other order?"
+    ],
+    "intents": [
+      "status"
+    ],
+    "args": [],
+    "facts": [
+      "Which order"
+    ],
+    "escalate": false
+  },
+  {
+    "id": 31,
+    "turns": [
+      "Check 1009",
+      "I mean the last shipment 1009"
+    ],
+    "intents": [
+      "track"
+    ],
+    "args": [
+      "1009"
+    ],
+    "facts": [
+      "delivered"
+    ],
+    "escalate": false
+  },
+  {
+    "id": 32,
+    "turns": [
+      "Track order 1006"
+    ],
+    "intents": [
+      "track"
+    ],
+    "args": [
+      "1006"
+    ],
+    "facts": [
+      "delivered"
+    ],
+    "escalate": false,
+    "retry": true
+  },
+  {
+    "id": 33,
+    "turns": [
+      "Refund order 1009 for damage"
+    ],
+    "intents": [
+      "eligibility",
+      "propose"
+    ],
+    "args": [
+      "1009",
+      "1009"
+    ],
+    "facts": [
+      "requested",
+      "29.99"
+    ],
+    "escalate": false,
+    "replay": true
+  }
+]

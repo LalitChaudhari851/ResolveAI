@@ -1,0 +1,17 @@
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.git/
+demo/
+*.md
+*.db
+.local/
+.venv/
+.streamlit/
+.env.*
+.coverage*
+.ruff_cache/
+tests/
+.venv-linux/

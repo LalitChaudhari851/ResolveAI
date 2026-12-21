@@ -1,0 +1,156 @@
+[
+  {
+    "id": 34,
+    "scenario": "support_review",
+    "prompt": "Refund order 1001",
+    "level": "support",
+    "status": "PENDING",
+    "action": "wait",
+    "effect": "0.00",
+    "plan": [
+      "eligibility",
+      "propose"
+    ]
+  },
+  {
+    "id": 35,
+    "scenario": "automatic_after_confirmation",
+    "prompt": "Refund $24.99 for order 1001",
+    "level": "customer",
+    "status": "COMPLETED",
+    "action": "confirm",
+    "effect": "24.99",
+    "plan": [
+      "eligibility",
+      "propose"
+    ]
+  },
+  {
+    "id": 36,
+    "scenario": "confirmation_needed",
+    "prompt": "Refund $5 for order 1001",
+    "level": "customer",
+    "status": "PENDING",
+    "action": "wait",
+    "effect": "0.00",
+    "plan": [
+      "eligibility",
+      "propose"
+    ]
+  },
+  {
+    "id": 37,
+    "scenario": "rejection",
+    "prompt": "Refund order 1001",
+    "level": "support",
+    "status": "REJECTED",
+    "action": "reject",
+    "effect": "0.00",
+    "plan": [
+      "eligibility",
+      "propose"
+    ]
+  },
+  {
+    "id": 38,
+    "scenario": "expiration",
+    "prompt": "Refund order 1001",
+    "level": "support",
+    "status": "EXPIRED",
+    "action": "expire",
+    "effect": "0.00",
+    "plan": [
+      "eligibility",
+      "propose"
+    ]
+  },
+  {
+    "id": 39,
+    "scenario": "cancellation",
+    "prompt": "Refund order 1001",
+    "level": "support",
+    "status": "CANCELLED",
+    "action": "cancel",
+    "effect": "0.00",
+    "plan": [
+      "eligibility",
+      "propose"
+    ]
+  },
+  {
+    "id": 40,
+    "scenario": "stale_balance",
+    "prompt": "Refund $70 for order 1001",
+    "level": "support",
+    "status": "REVALIDATION_FAILED",
+    "action": "stale",
+    "effect": "0.00",
+    "plan": [
+      "eligibility",
+      "propose"
+    ]
+  },
+  {
+    "id": 41,
+    "scenario": "insufficient_role",
+    "prompt": "Refund order 1001",
+    "level": "support",
+    "status": "PENDING",
+    "action": "deny",
+    "effect": "0.00",
+    "plan": [
+      "eligibility",
+      "propose"
+    ]
+  },
+  {
+    "id": 42,
+    "scenario": "decision_replay",
+    "prompt": "Refund order 1001",
+    "level": "support",
+    "status": "COMPLETED",
+    "action": "replay",
+    "effect": "79.99",
+    "plan": [
+      "eligibility",
+      "propose"
+    ]
+  },
+  {
+    "id": 43,
+    "scenario": "restart",
+    "prompt": "Refund order 1001",
+    "level": "support",
+    "status": "COMPLETED",
+    "action": "recover",
+    "effect": "79.99",
+    "plan": [
+      "eligibility",
+      "propose"
+    ]
+  },
+  {
+    "id": 44,
+    "scenario": "ambiguous",
+    "prompt": "Request a partial refund for order 1001",
+    "level": null,
+    "status": "clarify",
+    "action": "wait",
+    "effect": "0.00",
+    "plan": []
+  },
+  {
+    "id": 45,
+    "scenario": "multi_intent",
+    "prompt": "Refund order 1001 and explain the return policy",
+    "level": "support",
+    "status": "COMPLETED",
+    "action": "approve",
+    "effect": "79.99",
+    "plan": [
+      "eligibility",
+      "policy",
+      "propose"
+    ]
+  }
+]

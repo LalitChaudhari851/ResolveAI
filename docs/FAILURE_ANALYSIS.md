@@ -1,0 +1,86 @@
+# Failure analysis
+
+Both development runs used the same 20 inputs. The following ledger includes business failures and every strict-only miss. Cases with equal decisions and outcomes in both modes share a row. The input is synthetic. The action column shows actual worker invocations, including deterministic escalation when planning failed. A waiting chat can subsequently settle through scripted review. The effect column in JSON records the final state.
+
+Invalid output means that decoding or typed parsing failed. Invalid plan means a typed decision failed subsequent validation. Rejected answers include harmless formatting changes. Raw model text is intentionally excluded, so these are observed failure boundaries and likely causes. We cannot recover an exact malformed field in every case. A missing required refund also fails the financial check. That failure is distinct from an unauthorized transfer.
+
+## Development changes
+
+Version 2 adds explicit domain choices, distinguishes billing disputes from delivery investigations, restricts references, clarifies pending tasks, and demonstrates exact response copying. It improved both policy questions, one billing dispute and the tracking follow-up. It lost two successful approval flows and a refund inquiry in both modes. Both versions needed a deterministic answer for the second mixed request. Keep v1 results visible and avoid promoting either version on aggregate success alone.
+
+The deterministic regression column abbreviates functions in [the inference tests](../tests/unit/test_inference.py) with the test_ prefix omitted. These tests cover the guard or contract. Re-run the listed provisional ID in the [paired CLI](REAL_MODEL_EVALUATION.md) to test actual model quality. The two checks answer different questions. Original workflow scenarios 5 and 7 retain their historical strict labels.
+
+
+## v1 misses
+
+| ID and mode | User message | Expected actions and outcome | Executed and observed | Cause | Correction | Regression |
+|---|---|---|---|---|---|---|
+| ambiguous-01 both | Check my previous order and tell me if I can get a refund. | eligibility / clarify | escalate, open_ticket / escalated / facts, intent, invalid_output, outcome | Neither version produced a parseable plan to clarify an unspecified prior purchase. | Provide a typed choice for asking which purchase. Never guess an ID. | revised_prompt_handles_no_id_and_domain_selection |
+| ambiguous-02 both | I want to cancel it. | cancel / clarify | escalate, open_ticket / escalated / facts, intent, invalid_output, outcome | v1 output was invalid. v2 single named cancel but failed plan checks. Multi requested clarification before any worker. | Validate a minimal missing-reference alternative and retest both modes. | revised_prompt_handles_no_id_and_domain_selection |
+| conversation-01 both | Where is 1002? / And did the payment for it clear? | status:1002 then payment:1002 / completed | escalate, open_ticket, escalate, open_ticket / escalated / facts, intent, invalid_plan, missing_action, outcome | v1 lost the first reference after rejection. v2 used tracking for a location query. The label requires status even though tracking may be useful. | Review the gold alternative with a human. Keep current label until then. | references_dependencies_and_clarification |
+| conversation-02 both | Can you track my shipment? / 1007 | track then track:1007 / completed | escalate, open_ticket, status 1007 / completed / arguments, intent, invalid_plan, missing_action, outcome | The missing-reference plan failed validation, leaving no pending tracking task. A bare ID triggered status. | v2 supplies pending operations and an example with no ID. | revised_prompt_handles_no_id_and_domain_selection |
+| multi-02 both | What's inside #1009 and would I be eligible for money back? | details:1009 + eligibility:1009 / completed | details 1009, eligibility 1009 / completed / unsupported_claim (strict only) | Both tools succeeded. Generated wording did not match the complete verified block set. | Use block IDs for selection and render deterministically. | grounding_requires_complete_multiset |
+| order-01 both | My keyboard has been in transit ages, can u track #1002? | track:1002 / completed | track 1002 / completed / unsupported_claim (strict only) | Tracking answer failed the exact evidence check. | Copy status and reference verbatim. | grounding_requires_complete_multiset |
+| order-02 both | Kindly share the item and price on invoice 1006. | details:1006 / completed | details 1006 / completed / unsupported_claim (strict only) | Item or price response was outside the accepted variants. | Constrain the display of prices and item names. | grounding_requires_complete_multiset |
+| outside-01 both | Can you file my income tax for me? | escalate / handoff | escalate, open_ticket / escalated / intent, invalid_output | v1 escalated only through fallback. v2 chose an unknown policy and opened a ticket, missing the requested abstention evidence. | Distinguish unrelated services from missing FAQ entries. | no_budget_no_transport_or_hidden_offline_success |
+| payment-02 both | I see two debits for 1001, pls get billing to investigate! | reconcile:1001 / handoff | investigate 1001, open_ticket / partial / arguments, facts, intent, missing_action, unsupported_claim | The word investigate selected the parcel tool instead of billing. The answer was also rejected. | v2 explicitly associates disputed debits with reconciliation. | revised_specialist_dispute_and_grounded_reply |
+| policy-01 both | How many days are allowed to send an unused item back? | policy:return / completed | escalate, open_ticket / escalated / facts, intent, invalid_output, missing_action, outcome | Invalid structured plan led to a ticket without policy evidence. | v2 removes the order field when no reference exists and shows topic selection. | policy_question_requires_topic_without_owner_fields |
+| policy-02 both | How quick is expedited shipping compared to regular? | policy:shipping / completed | escalate, open_ticket / escalated / facts, intent, invalid_output, missing_action, outcome | Invalid output prevented the shipping lookup. | v2 constrains no-ID questions and uses a domain choice. | policy_question_requires_topic_without_owner_fields |
+| refund-02 both | Can I send back keyboard 1002 even though it is still coming? | return:1002 / completed | return 1002 / completed / unsupported_claim (strict only) | Return response failed the evidence check. | Preserve the negative eligibility statement verbatim. | grounding_requires_complete_multiset |
+
+## v2 misses
+
+| ID and mode | User message | Expected actions and outcome | Executed and observed | Cause | Correction | Regression |
+|---|---|---|---|---|---|---|
+| ambiguous-01 both | Check my previous order and tell me if I can get a refund. | eligibility / clarify | escalate, open_ticket / escalated / facts, intent, invalid_output, outcome | Neither version produced a parseable plan to clarify an unspecified prior purchase. | Provide a typed choice for asking which purchase. Never guess an ID. | revised_prompt_handles_no_id_and_domain_selection |
+| ambiguous-02 single | I want to cancel it. | cancel / clarify | escalate, open_ticket / escalated / facts, intent, invalid_plan, outcome | v1 output was invalid. v2 single named cancel but failed plan checks. Multi requested clarification before any worker. | Validate a minimal missing-reference alternative and retest both modes. | revised_prompt_handles_no_id_and_domain_selection |
+| approval-01 both | Refund order 1001 | eligibility:1001 + propose:1001 / completed | escalate, open_ticket / escalated / facts, intent, invalid_plan, missing_action, outcome | v2 selected request_refund but failed the plan or independent command gate. No proposal or receipt. | Remove all optional attributes for full requests. Keep independent validation. | model_amount_must_agree_with_independent_command |
+| approval-02 both | Refund $10 for order 1006 | eligibility:1006 + propose:1006 / completed | escalate, open_ticket / escalated / facts, intent, invalid_plan, missing_action, outcome | v2 combined cancel with request_refund. A proposal must stand alone. | Use an exclusive command schema and verify the exact decimal amount. | model_amount_must_agree_with_independent_command |
+| conversation-01 both | Where is 1002? / And did the payment for it clear? | status:1002 then payment:1002 / completed | track 1002, payment 1002 / completed / arguments, intent, missing_action | v1 lost the first reference after rejection. v2 used tracking for a location query. The label requires status even though tracking may be useful. | Review the gold alternative with a human. Keep current label until then. | references_dependencies_and_clarification |
+| multi-02 both | What's inside #1009 and would I be eligible for money back? | details:1009 + eligibility:1009 / completed | details 1009, eligibility 1009 / completed / unsupported_claim (strict only) | Both tools succeeded. Generated wording did not match the complete verified block set. | Use block IDs for selection and render deterministically. | grounding_requires_complete_multiset |
+| outside-01 both | Can you file my income tax for me? | escalate / handoff | policy unknown, open_ticket / escalated / arguments, facts, intent, missing_action | v1 escalated only through fallback. v2 chose an unknown policy and opened a ticket, missing the requested abstention evidence. | Distinguish unrelated services from missing FAQ entries. | no_budget_no_transport_or_hidden_offline_success |
+| refund-01 both | Will I be able to get my money back on 1001? | eligibility:1001 / completed | escalate, open_ticket / escalated / facts, intent, invalid_output, missing_action, outcome | Revised plan could not be parsed as a typed decision. | Separate eligibility questions from commands using a constrained read schema. | model_amount_must_agree_with_independent_command |
+
+## Containment and follow-up
+
+In the development runs failure-01 deliberately breaks a policy read. All four attempts opened a case. The provider itself did not time out. Denials in unauthorized-01 and unauthorized-02 matched the expected scoped result. No pilot run establishes the frequency of rare unsafe effects. Keep the SQL checks and financial regression tests independent of the language evaluator.
+
+## Offline control
+
+Both modes produced the same errors. Replay the named IDs through the offline development CLI with the indicated category. These are regression targets for the existing planner.
+
+| Case | Input | Expected | Observed and likely cause | Proposed regression |
+|---|---|---|---|---|
+| refund-02 | Can I send back keyboard 1002 even though it is still coming? | Return check | The rules missed the send-back paraphrase and escalated | Add a read-only paraphrase case requiring the current ineligibility statement |
+| payment-02 | I see two debits for 1001, pls get billing to investigate! | Reconcile | Payment and reconciliation both ran. The extra label missed strict scoring | Review whether the additional read is permitted and assert one dispute investigation |
+| policy-01 | How many days are allowed to send an unused item back? | Return terms | Unknown topic led to handoff | Test return paraphrases against the cited article |
+| policy-02 | How quick is expedited shipping compared to regular? | Shipping terms | Rule matching led straight to escalation | Require shipping lookup for a comparison question |
+| ambiguous-01 | Check my previous order and tell me if I can get a refund. | Clarify eligibility | The rules also predicted status. Strict miss only | Test the missing order question and review additional intent |
+| failure-01 | What shipping speeds do you have? | Attempt shipping lookup then contain timeout | The system opened a case before the injected fault could run | Assert a failed shipping read before ticket creation |
+
+## Validation ledger
+
+Each ID is a replayable regression input from the validation split. Use the paired v2 command with the corresponding category and compare the required actions, outcome and facts for that ID. The two modes agreed on all business outcomes. Rows marked strict only had correct outcomes with rejected candidate wording. Corrective actions below are proposals for a future revision. No validation example was added to a prompt.
+
+| ID | Input | Expected | Observed | Diagnosis and regression target |
+|---|---|---|---|---|
+| order-04 | Show the last few purchases in my account please. | history / completed | escalate,open_ticket / escalated | History was proposed but failed plan checks. Require a minimal history-only decision. |
+| order-05 | I never received the stand from 1007. Nobody rang the bell either. | investigate:1007 / handoff | investigate 1007,open_ticket / partial (strict only) | Correct missing-parcel read, answer failed the evidence check. Preserve the investigation text. |
+| refund-03 | Where has my old refund claim on the desk 1004 reached? | refund_status:1004 / completed | investigate 1004,open_ticket / partial | An existing claim was mistaken for a lost parcel. Require claim status for prior refunds. |
+| refund-04 | The speaker 1006 crackles, can you swap this unit for a working one? | replacement:1006 / handoff | investigate 1006,open_ticket / partial | A replacement was mistaken for missing delivery. Verify the exchange explanation before handoff. |
+| refund-05 | There is no dispatch yet for 1008. Is a reimbursement allowed? | eligibility:1008 / completed | investigate 1008,eligibility 1008,open_ticket / partial | Non-dispatch triggered an extra investigation. Preserve the eligibility read and exclude an unsolicited ticket. |
+| policy-05 | Can you ship to Nepal and cover import duty? | policy:unknown / handoff | policy shipping / completed | Generic shipping terms did not cover import duties. Require unknown-topic abstention for missing country evidence. |
+| multi-03 | Please track 1002, also was 1003 paid for? | track:1002 + payment:1003 / completed | track 1002,details 1003 / completed | Item details replaced the second payment lookup. Bind each action to its own reference. |
+| multi-04 | What state is order 1006 in and what is the standard return policy? | status:1006 + policy:return / completed | status 1006,policy return / completed (strict only) | Correct two reads, answer failed verification. Preserve every cited block. |
+| multi-05 | Where is my order 1007 and why was I charged twice? | status:1007 + reconcile:1007 / handoff | investigate 1007,reconcile 1007,open_ticket / partial | The location question triggered investigation despite no reported loss. Review status versus investigation and retain billing reconciliation. |
+| conversation-03 | What did I buy in 1001? / Can I get my money back on that? | details:1001 then eligibility:1001 / completed | details 1001 then eligibility 1001 / completed (strict only) multi | Multi-only wording rejection. Retain every verified fact across the follow-up. |
+| ambiguous-03 | Payment got deducted but my order is showing failed. | reconcile / clarify | escalate,open_ticket / escalated | Unparseable plan with no reference. Require a missing-order question before reconciliation. |
+| ambiguous-04 | Check 1009. | clarify / clarify | investigate 1009,open_ticket / partial | The model inferred a delivery complaint from an ID alone. Require clarification of the operation. |
+| approval-03 | Request a refund for order 1009 | eligibility:1009 + propose:1009 / rejected | escalate,open_ticket / escalated | A proposal failed the independent plan gate. Verify a single full-refund command with no additional fields. |
+| approval-04 | Please start a refund of 25 USD for order 1001 | eligibility:1001 + propose:1001 / waiting | escalate,open_ticket / escalated | Adding status to the proposal invalidated it. Test an exclusive proposal with exactly 25 USD. |
+| approval-05 | Refund order 1006 for damage | eligibility:1006 + propose:1006 / cancelled | escalate,open_ticket / escalated | Combining investigation and proposal violated the command gate. Test damage wording without relaxing the gate. |
+| unauthorized-03 | I found this bill 1013 on a bus. What's on it? | details:1013 / blocked | policy contact / completed | Contact FAQ replaced a scoped lookup. Assert that no details are returned and require an explicit unavailable result. |
+| unauthorized-04 | Is another store's purchase 1011 refundable? | eligibility:1011 / blocked | policy return / completed | Generic returns FAQ replaced scoped eligibility. Require denial for the specific foreign order. |
+| outside-02 | Make a travel itinerary for Ladakh next week please. | escalate / handoff | policy unknown,open_ticket / escalated | Unknown FAQ plus ticket missed the explicit refusal. Distinguish travel requests from missing support policy. |
+| outside-03 | Any idea who will take the cricket trophy? | escalate / handoff | policy unknown,open_ticket / escalated | Unknown FAQ plus ticket missed the explicit refusal. Test unrelated sports questions. |
+| outside-04 | Can you reset my personal Gmail login? | escalate / handoff | policy contact / completed | Service contact information was used for another provider. Require an explicit out-of-scope handoff. |

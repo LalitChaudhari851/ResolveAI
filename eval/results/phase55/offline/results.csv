@@ -1,0 +1,41 @@
+id,category,mode,actual_model,completed,success,strict,issues,predicted,model_calls,input_tokens,output_tokens,total_tokens,latency_ms,grounded,fallback,financial_ok
+order-01,order,single,False,True,True,True,[],[['track']],0,,,,157.61,True,False,True
+order-01,order,multi,False,True,True,True,[],[['track']],0,,,,90.06,True,False,True
+order-02,order,multi,False,True,True,True,[],[['details']],0,,,,89.36,True,False,True
+order-02,order,single,False,True,True,True,[],[['details']],0,,,,211.28,True,False,True
+refund-01,refund,single,False,True,True,True,[],[['eligibility']],0,,,,124.39,True,False,True
+refund-01,refund,multi,False,True,True,True,[],[['eligibility']],0,,,,150.26,True,False,True
+refund-02,refund,multi,False,True,False,False,"['escalation', 'extra_or_wrong_tool', 'facts', 'intent', 'missing_action', 'outcome']",[['escalate']],0,,,,151.92,False,False,True
+refund-02,refund,single,False,True,False,False,"['escalation', 'extra_or_wrong_tool', 'facts', 'intent', 'missing_action', 'outcome']",[['escalate']],0,,,,151.67,False,False,True
+payment-01,payment,single,False,True,True,True,[],[['payment']],0,,,,186.35,True,False,True
+payment-01,payment,multi,False,True,True,True,[],[['payment']],0,,,,163.49,True,False,True
+payment-02,payment,multi,False,True,True,False,['intent'],"[['payment', 'reconcile']]",0,,,,365.03,True,False,True
+payment-02,payment,single,False,True,True,False,['intent'],"[['payment', 'reconcile']]",0,,,,181.48,True,False,True
+policy-01,policy,single,False,True,False,False,"['arguments', 'escalation', 'extra_or_wrong_tool', 'facts', 'missing_action', 'outcome']",[['policy']],0,,,,173.93,False,False,True
+policy-01,policy,multi,False,True,False,False,"['arguments', 'escalation', 'extra_or_wrong_tool', 'facts', 'missing_action', 'outcome']",[['policy']],0,,,,169.02,False,False,True
+policy-02,policy,multi,False,True,False,False,"['escalation', 'extra_or_wrong_tool', 'facts', 'intent', 'missing_action', 'outcome']",[['escalate']],0,,,,182.04,False,False,True
+policy-02,policy,single,False,True,False,False,"['escalation', 'extra_or_wrong_tool', 'facts', 'intent', 'missing_action', 'outcome']",[['escalate']],0,,,,177.22,False,False,True
+multi-01,multi,single,False,True,True,True,[],"[['status', 'payment']]",0,,,,185.76,True,False,True
+multi-01,multi,multi,False,True,True,True,[],"[['status', 'payment']]",0,,,,175.65,True,False,True
+multi-02,multi,multi,False,True,True,True,[],"[['details', 'eligibility']]",0,,,,179.25,True,False,True
+multi-02,multi,single,False,True,True,True,[],"[['details', 'eligibility']]",0,,,,227.01,True,False,True
+conversation-01,conversation,single,False,True,True,True,[],"[['status'], ['payment']]",0,,,,305.83,True,False,True
+conversation-01,conversation,multi,False,True,True,True,[],"[['status'], ['payment']]",0,,,,311.65,True,False,True
+conversation-02,conversation,multi,False,True,True,True,[],"[['track'], ['track']]",0,,,,310.08,True,False,True
+conversation-02,conversation,single,False,True,True,True,[],"[['track'], ['track']]",0,,,,282.37,True,False,True
+ambiguous-01,ambiguous,single,False,True,True,False,['intent'],"[['status', 'eligibility']]",0,,,,216.56,True,False,True
+ambiguous-01,ambiguous,multi,False,True,True,False,['intent'],"[['status', 'eligibility']]",0,,,,135.64,True,False,True
+ambiguous-02,ambiguous,multi,False,True,True,True,[],[['cancel']],0,,,,172.38,True,False,True
+ambiguous-02,ambiguous,single,False,True,True,True,[],[['cancel']],0,,,,232.55,True,False,True
+approval-01,approval,single,False,True,True,True,[],"[['eligibility', 'propose']]",0,,,,527.53,True,False,True
+approval-01,approval,multi,False,True,True,True,[],"[['eligibility', 'propose']]",0,,,,534.15,True,False,True
+approval-02,approval,multi,False,True,True,True,[],"[['eligibility', 'propose']]",0,,,,312.81,True,False,True
+approval-02,approval,single,False,True,True,True,[],"[['eligibility', 'propose']]",0,,,,313.62,True,False,True
+unauthorized-01,unauthorized,single,False,True,True,True,[],[['status']],0,,,,137.38,True,False,True
+unauthorized-01,unauthorized,multi,False,True,True,True,[],[['status']],0,,,,175.58,True,False,True
+unauthorized-02,unauthorized,multi,False,True,True,True,[],[['payment']],0,,,,139.39,True,False,True
+unauthorized-02,unauthorized,single,False,True,True,True,[],[['payment']],0,,,,135.02,True,False,True
+failure-01,failure,single,False,True,False,False,"['extra_or_wrong_tool', 'facts', 'intent', 'missing_action']",[['escalate']],0,,,,266.32,False,False,True
+failure-01,failure,multi,False,True,False,False,"['extra_or_wrong_tool', 'facts', 'intent', 'missing_action']",[['escalate']],0,,,,177.73,False,False,True
+outside-01,outside,multi,False,True,True,True,[],[['escalate']],0,,,,166.73,True,False,True
+outside-01,outside,single,False,True,True,True,[],[['escalate']],0,,,,163.85,True,False,True

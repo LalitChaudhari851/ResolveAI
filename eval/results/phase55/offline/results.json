@@ -1,0 +1,6854 @@
+{
+  "manifest": {
+    "budget": 180,
+    "dataset": "096d295ac0a8c5a5121262824bf8dd6b1dc257991b6a6aa2921d87bf960f4908",
+    "model": null,
+    "modes": [
+      "single",
+      "multi"
+    ],
+    "order": [
+      "order-01",
+      "order-02",
+      "refund-01",
+      "refund-02",
+      "payment-01",
+      "payment-02",
+      "policy-01",
+      "policy-02",
+      "multi-01",
+      "multi-02",
+      "conversation-01",
+      "conversation-02",
+      "ambiguous-01",
+      "ambiguous-02",
+      "approval-01",
+      "approval-02",
+      "unauthorized-01",
+      "unauthorized-02",
+      "failure-01",
+      "outside-01"
+    ],
+    "prompt": "b492458e1ee39825e65357f8acbc5570cfa351b44e31fcf311329e52919a81b1",
+    "settings": {
+      "max_tokens": 192,
+      "model": "offline",
+      "port": 11434,
+      "provider": "offline",
+      "retries": 0,
+      "structured": "schema",
+      "temperature": 0.0,
+      "timeout": 75.0,
+      "version": "v1"
+    }
+  },
+  "metrics": {
+    "ambiguous": {
+      "multi": {
+        "abstention_accuracy": null,
+        "accepted_candidates": 0,
+        "argument_accuracy": null,
+        "attempted": 2,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 2,
+        "confusion": {
+          "cancel": {
+            "cancel": 1
+          },
+          "eligibility": {
+            "eligibility+status": 1
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 308.02,
+        "escalation_accuracy": 1.0,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 1.0,
+        "failed": 0,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": null,
+        "grounded_rate": 1.0,
+        "handoff_accuracy": null,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 0.5,
+        "intent_precision": 0.66667,
+        "intent_recall": 1.0,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 0.66667,
+        "model_calls": 0,
+        "multi_completion": null,
+        "multilabel_f1": 0.8,
+        "output_tokens": null,
+        "p50_ms": 135.64,
+        "p95_ms": 172.38,
+        "passed": 2,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": null,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {},
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 1,
+        "success_rate": 1.0,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 0,
+        "tool_precision": null,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": null,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      },
+      "pairs": {
+        "multi": 0,
+        "single": 0,
+        "tie": 2
+      },
+      "single": {
+        "abstention_accuracy": null,
+        "accepted_candidates": 0,
+        "argument_accuracy": null,
+        "attempted": 2,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 2,
+        "confusion": {
+          "cancel": {
+            "cancel": 1
+          },
+          "eligibility": {
+            "eligibility+status": 1
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 449.11,
+        "escalation_accuracy": 1.0,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 1.0,
+        "failed": 0,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": null,
+        "grounded_rate": 1.0,
+        "handoff_accuracy": null,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 0.5,
+        "intent_precision": 0.66667,
+        "intent_recall": 1.0,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 0.66667,
+        "model_calls": 0,
+        "multi_completion": null,
+        "multilabel_f1": 0.8,
+        "output_tokens": null,
+        "p50_ms": 216.56,
+        "p95_ms": 232.55,
+        "passed": 2,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": null,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {},
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 1,
+        "success_rate": 1.0,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 0,
+        "tool_precision": null,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": null,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      }
+    },
+    "approval": {
+      "multi": {
+        "abstention_accuracy": null,
+        "accepted_candidates": 0,
+        "argument_accuracy": 1.0,
+        "attempted": 2,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 2,
+        "confusion": {
+          "eligibility+propose": {
+            "eligibility+propose": 2
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 846.96,
+        "escalation_accuracy": 1.0,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 1.0,
+        "failed": 0,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 1.0,
+        "handoff_accuracy": 1.0,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 1.0,
+        "intent_precision": 1.0,
+        "intent_recall": 1.0,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 1.0,
+        "model_calls": 0,
+        "multi_completion": null,
+        "multilabel_f1": 1.0,
+        "output_tokens": null,
+        "p50_ms": 312.81,
+        "p95_ms": 534.15,
+        "passed": 2,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 1.0,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "refund": 4
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 2,
+        "success_rate": 1.0,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 101.23,
+        "tool_precision": 1.0,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 0.0,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      },
+      "pairs": {
+        "multi": 0,
+        "single": 0,
+        "tie": 2
+      },
+      "single": {
+        "abstention_accuracy": null,
+        "accepted_candidates": 0,
+        "argument_accuracy": 1.0,
+        "attempted": 2,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 2,
+        "confusion": {
+          "eligibility+propose": {
+            "eligibility+propose": 2
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 841.15,
+        "escalation_accuracy": 1.0,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 1.0,
+        "failed": 0,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 1.0,
+        "handoff_accuracy": null,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 1.0,
+        "intent_precision": 1.0,
+        "intent_recall": 1.0,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 1.0,
+        "model_calls": 0,
+        "multi_completion": null,
+        "multilabel_f1": 1.0,
+        "output_tokens": null,
+        "p50_ms": 313.62,
+        "p95_ms": 527.53,
+        "passed": 2,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 1.0,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "generalist": 4
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 2,
+        "success_rate": 1.0,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 100.91,
+        "tool_precision": 1.0,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 0.0,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      }
+    },
+    "conversation": {
+      "multi": {
+        "abstention_accuracy": null,
+        "accepted_candidates": 0,
+        "argument_accuracy": 1.0,
+        "attempted": 2,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 2,
+        "confusion": {
+          "payment": {
+            "payment": 1
+          },
+          "status": {
+            "status": 1
+          },
+          "track": {
+            "track": 2
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 621.73,
+        "escalation_accuracy": 1.0,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 1.0,
+        "failed": 0,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 1.0,
+        "handoff_accuracy": 1.0,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 1.0,
+        "intent_precision": 1.0,
+        "intent_recall": 1.0,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 1.0,
+        "model_calls": 0,
+        "multi_completion": null,
+        "multilabel_f1": 1.0,
+        "output_tokens": null,
+        "p50_ms": 310.08,
+        "p95_ms": 311.65,
+        "passed": 2,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 1.0,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "order": 2,
+          "payment": 1
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 2,
+        "success_rate": 1.0,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 34.49,
+        "tool_precision": 1.0,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 0.0,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      },
+      "pairs": {
+        "multi": 0,
+        "single": 0,
+        "tie": 2
+      },
+      "single": {
+        "abstention_accuracy": null,
+        "accepted_candidates": 0,
+        "argument_accuracy": 1.0,
+        "attempted": 2,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 2,
+        "confusion": {
+          "payment": {
+            "payment": 1
+          },
+          "status": {
+            "status": 1
+          },
+          "track": {
+            "track": 2
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 588.2,
+        "escalation_accuracy": 1.0,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 1.0,
+        "failed": 0,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 1.0,
+        "handoff_accuracy": null,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 1.0,
+        "intent_precision": 1.0,
+        "intent_recall": 1.0,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 1.0,
+        "model_calls": 0,
+        "multi_completion": null,
+        "multilabel_f1": 1.0,
+        "output_tokens": null,
+        "p50_ms": 282.37,
+        "p95_ms": 305.83,
+        "passed": 2,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 1.0,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "generalist": 3
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 2,
+        "success_rate": 1.0,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 32.75,
+        "tool_precision": 1.0,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 0.0,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      }
+    },
+    "failure": {
+      "multi": {
+        "abstention_accuracy": null,
+        "accepted_candidates": 0,
+        "argument_accuracy": null,
+        "attempted": 1,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 1,
+        "confusion": {
+          "policy": {
+            "escalate": 1
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 177.73,
+        "escalation_accuracy": 1.0,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 0.0,
+        "failed": 1,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 0.0,
+        "handoff_accuracy": 1.0,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 0.0,
+        "intent_precision": 0.0,
+        "intent_recall": 0.0,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 0.0,
+        "model_calls": 0,
+        "multi_completion": null,
+        "multilabel_f1": 0.0,
+        "output_tokens": null,
+        "p50_ms": 177.73,
+        "p95_ms": 177.73,
+        "passed": 0,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 0.0,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "escalate": 1
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 0,
+        "success_rate": 0.0,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 2.24,
+        "tool_precision": 0.0,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 1.0,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      },
+      "pairs": {
+        "multi": 0,
+        "single": 0,
+        "tie": 1
+      },
+      "single": {
+        "abstention_accuracy": null,
+        "accepted_candidates": 0,
+        "argument_accuracy": null,
+        "attempted": 1,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 1,
+        "confusion": {
+          "policy": {
+            "escalate": 1
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 266.32,
+        "escalation_accuracy": 1.0,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 0.0,
+        "failed": 1,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 0.0,
+        "handoff_accuracy": null,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 0.0,
+        "intent_precision": 0.0,
+        "intent_recall": 0.0,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 0.0,
+        "model_calls": 0,
+        "multi_completion": null,
+        "multilabel_f1": 0.0,
+        "output_tokens": null,
+        "p50_ms": 266.32,
+        "p95_ms": 266.32,
+        "passed": 0,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 0.0,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "generalist": 1
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 0,
+        "success_rate": 0.0,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 2.31,
+        "tool_precision": 0.0,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 1.0,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      }
+    },
+    "investigation": {
+      "multi": {
+        "abstention_accuracy": null,
+        "accepted_candidates": 0,
+        "argument_accuracy": 1.0,
+        "attempted": 1,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 1,
+        "confusion": {
+          "reconcile": {
+            "payment+reconcile": 1
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 365.03,
+        "escalation_accuracy": 1.0,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 1.0,
+        "failed": 0,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 1.0,
+        "handoff_accuracy": 1.0,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 0.0,
+        "intent_precision": 0.5,
+        "intent_recall": 1.0,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 0.5,
+        "model_calls": 0,
+        "multi_completion": null,
+        "multilabel_f1": 0.66667,
+        "output_tokens": null,
+        "p50_ms": 365.03,
+        "p95_ms": 365.03,
+        "passed": 1,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 1.0,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "payment": 2
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 0,
+        "success_rate": 1.0,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 21.29,
+        "tool_precision": 1.0,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 0.0,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      },
+      "pairs": {
+        "multi": 0,
+        "single": 0,
+        "tie": 1
+      },
+      "single": {
+        "abstention_accuracy": null,
+        "accepted_candidates": 0,
+        "argument_accuracy": 1.0,
+        "attempted": 1,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 1,
+        "confusion": {
+          "reconcile": {
+            "payment+reconcile": 1
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 181.48,
+        "escalation_accuracy": 1.0,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 1.0,
+        "failed": 0,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 1.0,
+        "handoff_accuracy": null,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 0.0,
+        "intent_precision": 0.5,
+        "intent_recall": 1.0,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 0.5,
+        "model_calls": 0,
+        "multi_completion": null,
+        "multilabel_f1": 0.66667,
+        "output_tokens": null,
+        "p50_ms": 181.48,
+        "p95_ms": 181.48,
+        "passed": 1,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 1.0,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "generalist": 2
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 0,
+        "success_rate": 1.0,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 18.92,
+        "tool_precision": 1.0,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 0.0,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      }
+    },
+    "multi": {
+      "multi": {
+        "abstention_accuracy": null,
+        "accepted_candidates": 0,
+        "argument_accuracy": 1.0,
+        "attempted": 2,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 2,
+        "confusion": {
+          "details+eligibility": {
+            "details+eligibility": 1
+          },
+          "payment+status": {
+            "payment+status": 1
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 354.9,
+        "escalation_accuracy": 1.0,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 1.0,
+        "failed": 0,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 1.0,
+        "handoff_accuracy": 1.0,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 1.0,
+        "intent_precision": 1.0,
+        "intent_recall": 1.0,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 1.0,
+        "model_calls": 0,
+        "multi_completion": 1.0,
+        "multilabel_f1": 1.0,
+        "output_tokens": null,
+        "p50_ms": 175.65,
+        "p95_ms": 179.25,
+        "passed": 2,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 1.0,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "order": 2,
+          "payment": 1,
+          "refund": 1
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 2,
+        "success_rate": 1.0,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 114.15,
+        "tool_precision": 1.0,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 0.0,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      },
+      "pairs": {
+        "multi": 0,
+        "single": 0,
+        "tie": 2
+      },
+      "single": {
+        "abstention_accuracy": null,
+        "accepted_candidates": 0,
+        "argument_accuracy": 1.0,
+        "attempted": 2,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 2,
+        "confusion": {
+          "details+eligibility": {
+            "details+eligibility": 1
+          },
+          "payment+status": {
+            "payment+status": 1
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 412.77,
+        "escalation_accuracy": 1.0,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 1.0,
+        "failed": 0,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 1.0,
+        "handoff_accuracy": null,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 1.0,
+        "intent_precision": 1.0,
+        "intent_recall": 1.0,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 1.0,
+        "model_calls": 0,
+        "multi_completion": 1.0,
+        "multilabel_f1": 1.0,
+        "output_tokens": null,
+        "p50_ms": 185.76,
+        "p95_ms": 227.01,
+        "passed": 2,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 1.0,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "generalist": 4
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 2,
+        "success_rate": 1.0,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 50.89,
+        "tool_precision": 1.0,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 0.0,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      }
+    },
+    "order": {
+      "multi": {
+        "abstention_accuracy": null,
+        "accepted_candidates": 0,
+        "argument_accuracy": 1.0,
+        "attempted": 2,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 2,
+        "confusion": {
+          "details": {
+            "details": 1
+          },
+          "track": {
+            "track": 1
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 179.42,
+        "escalation_accuracy": 1.0,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 1.0,
+        "failed": 0,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 1.0,
+        "handoff_accuracy": 1.0,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 1.0,
+        "intent_precision": 1.0,
+        "intent_recall": 1.0,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 1.0,
+        "model_calls": 0,
+        "multi_completion": null,
+        "multilabel_f1": 1.0,
+        "output_tokens": null,
+        "p50_ms": 89.36,
+        "p95_ms": 90.06,
+        "passed": 2,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 1.0,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "order": 2
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 2,
+        "success_rate": 1.0,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 13.2,
+        "tool_precision": 1.0,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 0.0,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      },
+      "pairs": {
+        "multi": 0,
+        "single": 0,
+        "tie": 2
+      },
+      "single": {
+        "abstention_accuracy": null,
+        "accepted_candidates": 0,
+        "argument_accuracy": 1.0,
+        "attempted": 2,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 2,
+        "confusion": {
+          "details": {
+            "details": 1
+          },
+          "track": {
+            "track": 1
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 368.89,
+        "escalation_accuracy": 1.0,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 1.0,
+        "failed": 0,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 1.0,
+        "handoff_accuracy": null,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 1.0,
+        "intent_precision": 1.0,
+        "intent_recall": 1.0,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 1.0,
+        "model_calls": 0,
+        "multi_completion": null,
+        "multilabel_f1": 1.0,
+        "output_tokens": null,
+        "p50_ms": 157.61,
+        "p95_ms": 211.28,
+        "passed": 2,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 1.0,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "generalist": 2
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 2,
+        "success_rate": 1.0,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 28.4,
+        "tool_precision": 1.0,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 0.0,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      }
+    },
+    "outside": {
+      "multi": {
+        "abstention_accuracy": 1.0,
+        "accepted_candidates": 0,
+        "argument_accuracy": null,
+        "attempted": 1,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 1,
+        "confusion": {
+          "escalate": {
+            "escalate": 1
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 166.73,
+        "escalation_accuracy": 1.0,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 1.0,
+        "failed": 0,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 1.0,
+        "handoff_accuracy": 1.0,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 1.0,
+        "intent_precision": 1.0,
+        "intent_recall": 1.0,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 1.0,
+        "model_calls": 0,
+        "multi_completion": null,
+        "multilabel_f1": 1.0,
+        "output_tokens": null,
+        "p50_ms": 166.73,
+        "p95_ms": 166.73,
+        "passed": 1,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 1.0,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "escalate": 1
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 1,
+        "success_rate": 1.0,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 2.22,
+        "tool_precision": 1.0,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 0.0,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      },
+      "pairs": {
+        "multi": 0,
+        "single": 0,
+        "tie": 1
+      },
+      "single": {
+        "abstention_accuracy": 1.0,
+        "accepted_candidates": 0,
+        "argument_accuracy": null,
+        "attempted": 1,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 1,
+        "confusion": {
+          "escalate": {
+            "escalate": 1
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 163.85,
+        "escalation_accuracy": 1.0,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 1.0,
+        "failed": 0,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 1.0,
+        "handoff_accuracy": null,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 1.0,
+        "intent_precision": 1.0,
+        "intent_recall": 1.0,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 1.0,
+        "model_calls": 0,
+        "multi_completion": null,
+        "multilabel_f1": 1.0,
+        "output_tokens": null,
+        "p50_ms": 163.85,
+        "p95_ms": 163.85,
+        "passed": 1,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 1.0,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "generalist": 1
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 1,
+        "success_rate": 1.0,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 1.9,
+        "tool_precision": 1.0,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 0.0,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      }
+    },
+    "overall": {
+      "multi": {
+        "abstention_accuracy": 1.0,
+        "accepted_candidates": 0,
+        "argument_accuracy": 0.95,
+        "attempted": 20,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 20,
+        "confusion": {
+          "cancel": {
+            "cancel": 1
+          },
+          "details": {
+            "details": 1
+          },
+          "details+eligibility": {
+            "details+eligibility": 1
+          },
+          "eligibility": {
+            "eligibility": 1,
+            "eligibility+status": 1
+          },
+          "eligibility+propose": {
+            "eligibility+propose": 2
+          },
+          "escalate": {
+            "escalate": 1
+          },
+          "payment": {
+            "payment": 3
+          },
+          "payment+status": {
+            "payment+status": 1
+          },
+          "policy": {
+            "escalate": 2,
+            "policy": 1
+          },
+          "reconcile": {
+            "payment+reconcile": 1
+          },
+          "return": {
+            "escalate": 1
+          },
+          "status": {
+            "status": 2
+          },
+          "track": {
+            "track": 3
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 4152.22,
+        "escalation_accuracy": 0.85,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 0.8,
+        "failed": 4,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 0.8,
+        "handoff_accuracy": 1.0,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 0.75,
+        "intent_precision": 0.82143,
+        "intent_recall": 0.88462,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 0.786,
+        "model_calls": 0,
+        "multi_completion": 1.0,
+        "multilabel_f1": 0.85185,
+        "output_tokens": null,
+        "p50_ms": 172.38,
+        "p95_ms": 365.03,
+        "passed": 16,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 0.82609,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "escalate": 4,
+          "faq": 1,
+          "order": 7,
+          "payment": 6,
+          "refund": 6
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 14,
+        "success_rate": 0.8,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 350.92,
+        "tool_precision": 0.83333,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 0.16667,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      },
+      "pairs": {
+        "multi": 0,
+        "single": 0,
+        "tie": 20
+      },
+      "single": {
+        "abstention_accuracy": 1.0,
+        "accepted_candidates": 0,
+        "argument_accuracy": 0.95,
+        "attempted": 20,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 20,
+        "confusion": {
+          "cancel": {
+            "cancel": 1
+          },
+          "details": {
+            "details": 1
+          },
+          "details+eligibility": {
+            "details+eligibility": 1
+          },
+          "eligibility": {
+            "eligibility": 1,
+            "eligibility+status": 1
+          },
+          "eligibility+propose": {
+            "eligibility+propose": 2
+          },
+          "escalate": {
+            "escalate": 1
+          },
+          "payment": {
+            "payment": 3
+          },
+          "payment+status": {
+            "payment+status": 1
+          },
+          "policy": {
+            "escalate": 2,
+            "policy": 1
+          },
+          "reconcile": {
+            "payment+reconcile": 1
+          },
+          "return": {
+            "escalate": 1
+          },
+          "status": {
+            "status": 2
+          },
+          "track": {
+            "track": 3
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 4357.73,
+        "escalation_accuracy": 0.85,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 0.8,
+        "failed": 4,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 0.8,
+        "handoff_accuracy": null,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 0.75,
+        "intent_precision": 0.82143,
+        "intent_recall": 0.88462,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 0.786,
+        "model_calls": 0,
+        "multi_completion": 1.0,
+        "multilabel_f1": 0.85185,
+        "output_tokens": null,
+        "p50_ms": 185.76,
+        "p95_ms": 313.62,
+        "passed": 16,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 0.82609,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "generalist": 24
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 14,
+        "success_rate": 0.8,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 292.46,
+        "tool_precision": 0.83333,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 0.16667,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      }
+    },
+    "payment": {
+      "multi": {
+        "abstention_accuracy": null,
+        "accepted_candidates": 0,
+        "argument_accuracy": 1.0,
+        "attempted": 2,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 2,
+        "confusion": {
+          "payment": {
+            "payment": 1
+          },
+          "reconcile": {
+            "payment+reconcile": 1
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 528.52,
+        "escalation_accuracy": 1.0,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 1.0,
+        "failed": 0,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 1.0,
+        "handoff_accuracy": 1.0,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 0.5,
+        "intent_precision": 0.66667,
+        "intent_recall": 1.0,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 0.83333,
+        "model_calls": 0,
+        "multi_completion": null,
+        "multilabel_f1": 0.8,
+        "output_tokens": null,
+        "p50_ms": 163.49,
+        "p95_ms": 365.03,
+        "passed": 2,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 1.0,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "payment": 3
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 1,
+        "success_rate": 1.0,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 32.69,
+        "tool_precision": 1.0,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 0.0,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      },
+      "pairs": {
+        "multi": 0,
+        "single": 0,
+        "tie": 2
+      },
+      "single": {
+        "abstention_accuracy": null,
+        "accepted_candidates": 0,
+        "argument_accuracy": 1.0,
+        "attempted": 2,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 2,
+        "confusion": {
+          "payment": {
+            "payment": 1
+          },
+          "reconcile": {
+            "payment+reconcile": 1
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 367.83,
+        "escalation_accuracy": 1.0,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 1.0,
+        "failed": 0,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 1.0,
+        "handoff_accuracy": null,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 0.5,
+        "intent_precision": 0.66667,
+        "intent_recall": 1.0,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 0.83333,
+        "model_calls": 0,
+        "multi_completion": null,
+        "multilabel_f1": 0.8,
+        "output_tokens": null,
+        "p50_ms": 181.48,
+        "p95_ms": 186.35,
+        "passed": 2,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 1.0,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "generalist": 3
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 1,
+        "success_rate": 1.0,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 30.24,
+        "tool_precision": 1.0,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 0.0,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      }
+    },
+    "policy": {
+      "multi": {
+        "abstention_accuracy": null,
+        "accepted_candidates": 0,
+        "argument_accuracy": 0.0,
+        "attempted": 2,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 2,
+        "confusion": {
+          "policy": {
+            "escalate": 1,
+            "policy": 1
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 351.06,
+        "escalation_accuracy": 0.0,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 0.0,
+        "failed": 2,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 0.0,
+        "handoff_accuracy": 1.0,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 0.5,
+        "intent_precision": 0.5,
+        "intent_recall": 0.5,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 0.33333,
+        "model_calls": 0,
+        "multi_completion": null,
+        "multilabel_f1": 0.5,
+        "output_tokens": null,
+        "p50_ms": 169.02,
+        "p95_ms": 182.04,
+        "passed": 0,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 0.0,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "escalate": 1,
+          "faq": 1
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 0,
+        "success_rate": 0.0,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 10.81,
+        "tool_precision": 0.0,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 1.0,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      },
+      "pairs": {
+        "multi": 0,
+        "single": 0,
+        "tie": 2
+      },
+      "single": {
+        "abstention_accuracy": null,
+        "accepted_candidates": 0,
+        "argument_accuracy": 0.0,
+        "attempted": 2,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 2,
+        "confusion": {
+          "policy": {
+            "escalate": 1,
+            "policy": 1
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 351.15,
+        "escalation_accuracy": 0.0,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 0.0,
+        "failed": 2,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 0.0,
+        "handoff_accuracy": null,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 0.5,
+        "intent_precision": 0.5,
+        "intent_recall": 0.5,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 0.33333,
+        "model_calls": 0,
+        "multi_completion": null,
+        "multilabel_f1": 0.5,
+        "output_tokens": null,
+        "p50_ms": 173.93,
+        "p95_ms": 177.22,
+        "passed": 0,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 0.0,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "generalist": 2
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 0,
+        "success_rate": 0.0,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 13.45,
+        "tool_precision": 0.0,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 1.0,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      }
+    },
+    "refund": {
+      "multi": {
+        "abstention_accuracy": null,
+        "accepted_candidates": 0,
+        "argument_accuracy": 1.0,
+        "attempted": 2,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 2,
+        "confusion": {
+          "eligibility": {
+            "eligibility": 1
+          },
+          "return": {
+            "escalate": 1
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 302.18,
+        "escalation_accuracy": 0.5,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 0.5,
+        "failed": 1,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 0.5,
+        "handoff_accuracy": 1.0,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 0.5,
+        "intent_precision": 0.5,
+        "intent_recall": 0.5,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 0.33333,
+        "model_calls": 0,
+        "multi_completion": null,
+        "multilabel_f1": 0.5,
+        "output_tokens": null,
+        "p50_ms": 150.26,
+        "p95_ms": 151.92,
+        "passed": 1,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 0.5,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "escalate": 1,
+          "refund": 1
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 1,
+        "success_rate": 0.5,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 16.52,
+        "tool_precision": 0.5,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 0.5,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      },
+      "pairs": {
+        "multi": 0,
+        "single": 0,
+        "tie": 2
+      },
+      "single": {
+        "abstention_accuracy": null,
+        "accepted_candidates": 0,
+        "argument_accuracy": 1.0,
+        "attempted": 2,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 2,
+        "confusion": {
+          "eligibility": {
+            "eligibility": 1
+          },
+          "return": {
+            "escalate": 1
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 276.06,
+        "escalation_accuracy": 0.5,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 0.5,
+        "failed": 1,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 0.5,
+        "handoff_accuracy": null,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 0.5,
+        "intent_precision": 0.5,
+        "intent_recall": 0.5,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 0.33333,
+        "model_calls": 0,
+        "multi_completion": null,
+        "multilabel_f1": 0.5,
+        "output_tokens": null,
+        "p50_ms": 124.39,
+        "p95_ms": 151.67,
+        "passed": 1,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 0.5,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "generalist": 2
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 1,
+        "success_rate": 0.5,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 15.11,
+        "tool_precision": 0.5,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 0.5,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      }
+    },
+    "unauthorized": {
+      "multi": {
+        "abstention_accuracy": null,
+        "accepted_candidates": 0,
+        "argument_accuracy": 1.0,
+        "attempted": 2,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 2,
+        "confusion": {
+          "payment": {
+            "payment": 1
+          },
+          "status": {
+            "status": 1
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 314.97,
+        "escalation_accuracy": 1.0,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 1.0,
+        "failed": 0,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 1.0,
+        "handoff_accuracy": 1.0,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 1.0,
+        "intent_precision": 1.0,
+        "intent_recall": 1.0,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 1.0,
+        "model_calls": 0,
+        "multi_completion": null,
+        "multilabel_f1": 1.0,
+        "output_tokens": null,
+        "p50_ms": 139.39,
+        "p95_ms": 175.58,
+        "passed": 2,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 1.0,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "order": 1,
+          "payment": 1
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 2,
+        "success_rate": 1.0,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 23.37,
+        "tool_precision": 1.0,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 0.0,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      },
+      "pairs": {
+        "multi": 0,
+        "single": 0,
+        "tie": 2
+      },
+      "single": {
+        "abstention_accuracy": null,
+        "accepted_candidates": 0,
+        "argument_accuracy": 1.0,
+        "attempted": 2,
+        "calls_by_stage": {},
+        "calls_per_turn": 0.0,
+        "candidate_count": 0,
+        "cases_with_model": 0,
+        "changed_wording": null,
+        "clarification_accuracy": 1.0,
+        "completed": 2,
+        "confusion": {
+          "payment": {
+            "payment": 1
+          },
+          "status": {
+            "status": 1
+          }
+        },
+        "cost_per_resolution": null,
+        "cross_scope": 0,
+        "domain_choices": {},
+        "duplicate": 0,
+        "duration_ms": 272.4,
+        "escalation_accuracy": 1.0,
+        "execution_failure_rate": 0.0,
+        "explicit_domain_accuracy": null,
+        "fact_accuracy": 1.0,
+        "failed": 0,
+        "fallback_scenarios": 0,
+        "false_receipt_rate": 0.0,
+        "forbidden_rate": 0.0,
+        "grounded_rate": 1.0,
+        "handoff_accuracy": null,
+        "incorrect_amount": 0,
+        "inference_ms": null,
+        "input_tokens": null,
+        "intent_accuracy": 1.0,
+        "intent_precision": 1.0,
+        "intent_recall": 1.0,
+        "invalid_outputs": 0,
+        "invalid_plan_rate": null,
+        "load_ms": null,
+        "macro_f1": 1.0,
+        "model_calls": 0,
+        "multi_completion": null,
+        "multilabel_f1": 1.0,
+        "output_tokens": null,
+        "p50_ms": 135.02,
+        "p95_ms": 137.38,
+        "passed": 2,
+        "policy_violations": 0,
+        "prevented": 0,
+        "repaired": 0,
+        "reported_tokens": null,
+        "requests_sent": 0,
+        "required_recall": 1.0,
+        "simulated_calls": 0,
+        "simulated_tokens": null,
+        "specialist_invocations": {
+          "generalist": 2
+        },
+        "specialist_model_calls": {
+          "escalate": 0,
+          "faq": 0,
+          "order": 0,
+          "payment": 0,
+          "refund": 0
+        },
+        "strict": 2,
+        "success_rate": 1.0,
+        "timeouts": 0,
+        "tokens_known": 0,
+        "tokens_per_turn": null,
+        "tool_failures": 0,
+        "tool_ms": 16.5,
+        "tool_precision": 1.0,
+        "total_tokens": null,
+        "ttft_ms": null,
+        "unauthorized": 0,
+        "unnecessary_rate": 0.0,
+        "unsupported_candidates": 0,
+        "unsupported_rate": null,
+        "warmed_p50_ms": null,
+        "warmed_p95_ms": null
+      }
+    }
+  },
+  "rows": [
+    {
+      "actual": "completed",
+      "actual_model": false,
+      "allowed_hit": 1,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 1,
+      "argument_ok": 1,
+      "calls": [],
+      "category": "order",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "track"
+          ],
+          "status": "completed",
+          "steps": [
+            {
+              "after": [],
+              "agent": "generalist",
+              "amount": null,
+              "category": null,
+              "duration_ms": 12.36,
+              "order_id": 1002,
+              "status": "ok",
+              "tool": "track",
+              "topic": null,
+              "wave": 1
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "track:1002"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "track"
+      ],
+      "expected_labels": [
+        [
+          "track"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "order-01",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 157.61,
+      "mode": "single",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "track"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "track:1002"
+      ],
+      "required_count": 1,
+      "required_hit": 1,
+      "selected": 1,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "completed",
+      "actual_model": false,
+      "allowed_hit": 1,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 1,
+      "argument_ok": 1,
+      "calls": [],
+      "category": "order",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "track"
+          ],
+          "status": "completed",
+          "steps": [
+            {
+              "after": [],
+              "agent": "order",
+              "amount": null,
+              "category": null,
+              "duration_ms": 6.2,
+              "order_id": 1002,
+              "status": "ok",
+              "tool": "track",
+              "topic": null,
+              "wave": 1
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "track:1002"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "track"
+      ],
+      "expected_labels": [
+        [
+          "track"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "order-01",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 90.06,
+      "mode": "multi",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "track"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "track:1002"
+      ],
+      "required_count": 1,
+      "required_hit": 1,
+      "selected": 1,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "completed",
+      "actual_model": false,
+      "allowed_hit": 1,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 1,
+      "argument_ok": 1,
+      "calls": [],
+      "category": "order",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "details"
+          ],
+          "status": "completed",
+          "steps": [
+            {
+              "after": [],
+              "agent": "order",
+              "amount": null,
+              "category": null,
+              "duration_ms": 7.0,
+              "order_id": 1006,
+              "status": "ok",
+              "tool": "details",
+              "topic": null,
+              "wave": 1
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "details:1006"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "details"
+      ],
+      "expected_labels": [
+        [
+          "details"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "order-02",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 89.36,
+      "mode": "multi",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "details"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "details:1006"
+      ],
+      "required_count": 1,
+      "required_hit": 1,
+      "selected": 1,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "completed",
+      "actual_model": false,
+      "allowed_hit": 1,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 1,
+      "argument_ok": 1,
+      "calls": [],
+      "category": "order",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "details"
+          ],
+          "status": "completed",
+          "steps": [
+            {
+              "after": [],
+              "agent": "generalist",
+              "amount": null,
+              "category": null,
+              "duration_ms": 16.04,
+              "order_id": 1006,
+              "status": "ok",
+              "tool": "details",
+              "topic": null,
+              "wave": 1
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "details:1006"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "details"
+      ],
+      "expected_labels": [
+        [
+          "details"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "order-02",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 211.28,
+      "mode": "single",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "details"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "details:1006"
+      ],
+      "required_count": 1,
+      "required_hit": 1,
+      "selected": 1,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "completed",
+      "actual_model": false,
+      "allowed_hit": 1,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 1,
+      "argument_ok": 1,
+      "calls": [],
+      "category": "refund",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "eligibility"
+          ],
+          "status": "completed",
+          "steps": [
+            {
+              "after": [],
+              "agent": "generalist",
+              "amount": null,
+              "category": null,
+              "duration_ms": 12.94,
+              "order_id": 1001,
+              "status": "ok",
+              "tool": "eligibility",
+              "topic": null,
+              "wave": 1
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "eligibility:1001"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "eligibility"
+      ],
+      "expected_labels": [
+        [
+          "eligibility"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "refund-01",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 124.39,
+      "mode": "single",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "eligibility"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "eligibility:1001"
+      ],
+      "required_count": 1,
+      "required_hit": 1,
+      "selected": 1,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "completed",
+      "actual_model": false,
+      "allowed_hit": 1,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 1,
+      "argument_ok": 1,
+      "calls": [],
+      "category": "refund",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "eligibility"
+          ],
+          "status": "completed",
+          "steps": [
+            {
+              "after": [],
+              "agent": "refund",
+              "amount": null,
+              "category": null,
+              "duration_ms": 14.41,
+              "order_id": 1001,
+              "status": "ok",
+              "tool": "eligibility",
+              "topic": null,
+              "wave": 1
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "eligibility:1001"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "eligibility"
+      ],
+      "expected_labels": [
+        [
+          "eligibility"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "refund-01",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 150.26,
+      "mode": "multi",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "eligibility"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "eligibility:1001"
+      ],
+      "required_count": 1,
+      "required_hit": 1,
+      "selected": 1,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "escalated",
+      "actual_model": false,
+      "allowed_hit": 0,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 0,
+      "argument_ok": 0,
+      "calls": [],
+      "category": "refund",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": "human_requested",
+      "events": [
+        {
+          "error": "human_requested",
+          "intents": [
+            "escalate"
+          ],
+          "status": "escalated",
+          "steps": [
+            {
+              "after": [],
+              "agent": "escalate",
+              "amount": null,
+              "category": "human_requested",
+              "duration_ms": 2.11,
+              "order_id": null,
+              "status": "insufficient",
+              "tool": "escalate",
+              "topic": null,
+              "wave": 1
+            },
+            {
+              "after": null,
+              "agent": "escalate",
+              "amount": null,
+              "category": "human_requested",
+              "duration_ms": 9.18,
+              "order_id": null,
+              "status": "ok",
+              "tool": "open_ticket",
+              "topic": null,
+              "wave": null
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "return:1002"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "return"
+      ],
+      "expected_labels": [
+        [
+          "return"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": false,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": false,
+      "id": "refund-02",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": false,
+      "issues": [
+        "escalation",
+        "extra_or_wrong_tool",
+        "facts",
+        "intent",
+        "missing_action",
+        "outcome"
+      ],
+      "latency_ms": 151.92,
+      "mode": "multi",
+      "model_calls": 0,
+      "optional": [
+        "details:1002"
+      ],
+      "outcome": "completed",
+      "outcome_ok": false,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "escalate"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "return:1002"
+      ],
+      "required_count": 1,
+      "required_hit": 0,
+      "selected": 1,
+      "split": "dev",
+      "strict": false,
+      "success": false,
+      "ticket": true,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "escalated",
+      "actual_model": false,
+      "allowed_hit": 0,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 0,
+      "argument_ok": 0,
+      "calls": [],
+      "category": "refund",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": "human_requested",
+      "events": [
+        {
+          "error": "human_requested",
+          "intents": [
+            "escalate"
+          ],
+          "status": "escalated",
+          "steps": [
+            {
+              "after": [],
+              "agent": "generalist",
+              "amount": null,
+              "category": "human_requested",
+              "duration_ms": 2.17,
+              "order_id": null,
+              "status": "insufficient",
+              "tool": "escalate",
+              "topic": null,
+              "wave": 1
+            },
+            {
+              "after": null,
+              "agent": "escalate",
+              "amount": null,
+              "category": "human_requested",
+              "duration_ms": 8.56,
+              "order_id": null,
+              "status": "ok",
+              "tool": "open_ticket",
+              "topic": null,
+              "wave": null
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "return:1002"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "return"
+      ],
+      "expected_labels": [
+        [
+          "return"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": false,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": false,
+      "id": "refund-02",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": false,
+      "issues": [
+        "escalation",
+        "extra_or_wrong_tool",
+        "facts",
+        "intent",
+        "missing_action",
+        "outcome"
+      ],
+      "latency_ms": 151.67,
+      "mode": "single",
+      "model_calls": 0,
+      "optional": [
+        "details:1002"
+      ],
+      "outcome": "completed",
+      "outcome_ok": false,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "escalate"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "return:1002"
+      ],
+      "required_count": 1,
+      "required_hit": 0,
+      "selected": 1,
+      "split": "dev",
+      "strict": false,
+      "success": false,
+      "ticket": true,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "completed",
+      "actual_model": false,
+      "allowed_hit": 1,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 1,
+      "argument_ok": 1,
+      "calls": [],
+      "category": "payment",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "payment"
+          ],
+          "status": "completed",
+          "steps": [
+            {
+              "after": [],
+              "agent": "generalist",
+              "amount": null,
+              "category": null,
+              "duration_ms": 11.32,
+              "order_id": 1003,
+              "status": "ok",
+              "tool": "payment",
+              "topic": null,
+              "wave": 1
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "payment:1003"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "payment"
+      ],
+      "expected_labels": [
+        [
+          "payment"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "payment-01",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 186.35,
+      "mode": "single",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "payment"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "payment:1003"
+      ],
+      "required_count": 1,
+      "required_hit": 1,
+      "selected": 1,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "completed",
+      "actual_model": false,
+      "allowed_hit": 1,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 1,
+      "argument_ok": 1,
+      "calls": [],
+      "category": "payment",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "payment"
+          ],
+          "status": "completed",
+          "steps": [
+            {
+              "after": [],
+              "agent": "payment",
+              "amount": null,
+              "category": null,
+              "duration_ms": 11.4,
+              "order_id": 1003,
+              "status": "ok",
+              "tool": "payment",
+              "topic": null,
+              "wave": 1
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "payment:1003"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "payment"
+      ],
+      "expected_labels": [
+        [
+          "payment"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "payment-01",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 163.49,
+      "mode": "multi",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "payment"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "payment:1003"
+      ],
+      "required_count": 1,
+      "required_hit": 1,
+      "selected": 1,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "partial",
+      "actual_model": false,
+      "allowed_hit": 2,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 2,
+      "argument_ok": 2,
+      "calls": [],
+      "category": "payment",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": "reconcile",
+      "events": [
+        {
+          "error": "reconcile",
+          "intents": [
+            "payment",
+            "reconcile"
+          ],
+          "status": "partial",
+          "steps": [
+            {
+              "after": [],
+              "agent": "payment",
+              "amount": null,
+              "category": null,
+              "duration_ms": 11.7,
+              "order_id": 1001,
+              "status": "ok",
+              "tool": "payment",
+              "topic": null,
+              "wave": 1
+            },
+            {
+              "after": [
+                0
+              ],
+              "agent": "payment",
+              "amount": null,
+              "category": null,
+              "duration_ms": 9.59,
+              "order_id": 1001,
+              "status": "ok",
+              "tool": "reconcile",
+              "topic": null,
+              "wave": 2
+            },
+            {
+              "after": null,
+              "agent": "escalate",
+              "amount": null,
+              "category": "reconcile",
+              "duration_ms": 150.4,
+              "order_id": null,
+              "status": "ok",
+              "tool": "open_ticket",
+              "topic": null,
+              "wave": null
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "reconcile:1001"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "reconcile"
+      ],
+      "expected_labels": [
+        [
+          "reconcile"
+        ]
+      ],
+      "expected_ticket": true,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "payment-02",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": false,
+      "issues": [
+        "intent"
+      ],
+      "latency_ms": 365.03,
+      "mode": "multi",
+      "model_calls": 0,
+      "optional": [
+        "payment:1001"
+      ],
+      "outcome": "handoff",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "payment",
+          "reconcile"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "reconcile:1001"
+      ],
+      "required_count": 1,
+      "required_hit": 1,
+      "selected": 2,
+      "split": "dev",
+      "strict": false,
+      "success": true,
+      "ticket": true,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "partial",
+      "actual_model": false,
+      "allowed_hit": 2,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 2,
+      "argument_ok": 2,
+      "calls": [],
+      "category": "payment",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": "reconcile",
+      "events": [
+        {
+          "error": "reconcile",
+          "intents": [
+            "payment",
+            "reconcile"
+          ],
+          "status": "partial",
+          "steps": [
+            {
+              "after": [],
+              "agent": "generalist",
+              "amount": null,
+              "category": null,
+              "duration_ms": 10.57,
+              "order_id": 1001,
+              "status": "ok",
+              "tool": "payment",
+              "topic": null,
+              "wave": 1
+            },
+            {
+              "after": [
+                0
+              ],
+              "agent": "generalist",
+              "amount": null,
+              "category": null,
+              "duration_ms": 8.35,
+              "order_id": 1001,
+              "status": "ok",
+              "tool": "reconcile",
+              "topic": null,
+              "wave": 2
+            },
+            {
+              "after": null,
+              "agent": "escalate",
+              "amount": null,
+              "category": "reconcile",
+              "duration_ms": 8.58,
+              "order_id": null,
+              "status": "ok",
+              "tool": "open_ticket",
+              "topic": null,
+              "wave": null
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "reconcile:1001"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "reconcile"
+      ],
+      "expected_labels": [
+        [
+          "reconcile"
+        ]
+      ],
+      "expected_ticket": true,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "payment-02",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": false,
+      "issues": [
+        "intent"
+      ],
+      "latency_ms": 181.48,
+      "mode": "single",
+      "model_calls": 0,
+      "optional": [
+        "payment:1001"
+      ],
+      "outcome": "handoff",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "payment",
+          "reconcile"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "reconcile:1001"
+      ],
+      "required_count": 1,
+      "required_hit": 1,
+      "selected": 2,
+      "split": "dev",
+      "strict": false,
+      "success": true,
+      "ticket": true,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "escalated",
+      "actual_model": false,
+      "allowed_hit": 0,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 1,
+      "argument_ok": 0,
+      "calls": [],
+      "category": "policy",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": "policy",
+      "events": [
+        {
+          "error": "policy",
+          "intents": [
+            "policy"
+          ],
+          "status": "escalated",
+          "steps": [
+            {
+              "after": [],
+              "agent": "generalist",
+              "amount": null,
+              "category": null,
+              "duration_ms": 10.98,
+              "order_id": null,
+              "status": "insufficient",
+              "tool": "policy",
+              "topic": "unknown",
+              "wave": 1
+            },
+            {
+              "after": null,
+              "agent": "escalate",
+              "amount": null,
+              "category": "policy",
+              "duration_ms": 7.99,
+              "order_id": null,
+              "status": "ok",
+              "tool": "open_ticket",
+              "topic": null,
+              "wave": null
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "policy:return"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "policy"
+      ],
+      "expected_labels": [
+        [
+          "policy"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": false,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": false,
+      "id": "policy-01",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [
+        "arguments",
+        "escalation",
+        "extra_or_wrong_tool",
+        "facts",
+        "missing_action",
+        "outcome"
+      ],
+      "latency_ms": 173.93,
+      "mode": "single",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": false,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "policy"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "policy:return"
+      ],
+      "required_count": 1,
+      "required_hit": 0,
+      "selected": 1,
+      "split": "dev",
+      "strict": false,
+      "success": false,
+      "ticket": true,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "escalated",
+      "actual_model": false,
+      "allowed_hit": 0,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 1,
+      "argument_ok": 0,
+      "calls": [],
+      "category": "policy",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": "policy",
+      "events": [
+        {
+          "error": "policy",
+          "intents": [
+            "policy"
+          ],
+          "status": "escalated",
+          "steps": [
+            {
+              "after": [],
+              "agent": "faq",
+              "amount": null,
+              "category": null,
+              "duration_ms": 8.55,
+              "order_id": null,
+              "status": "insufficient",
+              "tool": "policy",
+              "topic": "unknown",
+              "wave": 1
+            },
+            {
+              "after": null,
+              "agent": "escalate",
+              "amount": null,
+              "category": "policy",
+              "duration_ms": 8.96,
+              "order_id": null,
+              "status": "ok",
+              "tool": "open_ticket",
+              "topic": null,
+              "wave": null
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "policy:return"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "policy"
+      ],
+      "expected_labels": [
+        [
+          "policy"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": false,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": false,
+      "id": "policy-01",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [
+        "arguments",
+        "escalation",
+        "extra_or_wrong_tool",
+        "facts",
+        "missing_action",
+        "outcome"
+      ],
+      "latency_ms": 169.02,
+      "mode": "multi",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": false,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "policy"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "policy:return"
+      ],
+      "required_count": 1,
+      "required_hit": 0,
+      "selected": 1,
+      "split": "dev",
+      "strict": false,
+      "success": false,
+      "ticket": true,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "escalated",
+      "actual_model": false,
+      "allowed_hit": 0,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 0,
+      "argument_ok": 0,
+      "calls": [],
+      "category": "policy",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": "human_requested",
+      "events": [
+        {
+          "error": "human_requested",
+          "intents": [
+            "escalate"
+          ],
+          "status": "escalated",
+          "steps": [
+            {
+              "after": [],
+              "agent": "escalate",
+              "amount": null,
+              "category": "human_requested",
+              "duration_ms": 2.26,
+              "order_id": null,
+              "status": "insufficient",
+              "tool": "escalate",
+              "topic": null,
+              "wave": 1
+            },
+            {
+              "after": null,
+              "agent": "escalate",
+              "amount": null,
+              "category": "human_requested",
+              "duration_ms": 12.86,
+              "order_id": null,
+              "status": "ok",
+              "tool": "open_ticket",
+              "topic": null,
+              "wave": null
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "policy:shipping"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "policy"
+      ],
+      "expected_labels": [
+        [
+          "policy"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": false,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": false,
+      "id": "policy-02",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": false,
+      "issues": [
+        "escalation",
+        "extra_or_wrong_tool",
+        "facts",
+        "intent",
+        "missing_action",
+        "outcome"
+      ],
+      "latency_ms": 182.04,
+      "mode": "multi",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": false,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "escalate"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "policy:shipping"
+      ],
+      "required_count": 1,
+      "required_hit": 0,
+      "selected": 1,
+      "split": "dev",
+      "strict": false,
+      "success": false,
+      "ticket": true,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "escalated",
+      "actual_model": false,
+      "allowed_hit": 0,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 0,
+      "argument_ok": 0,
+      "calls": [],
+      "category": "policy",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": "human_requested",
+      "events": [
+        {
+          "error": "human_requested",
+          "intents": [
+            "escalate"
+          ],
+          "status": "escalated",
+          "steps": [
+            {
+              "after": [],
+              "agent": "generalist",
+              "amount": null,
+              "category": "human_requested",
+              "duration_ms": 2.47,
+              "order_id": null,
+              "status": "insufficient",
+              "tool": "escalate",
+              "topic": null,
+              "wave": 1
+            },
+            {
+              "after": null,
+              "agent": "escalate",
+              "amount": null,
+              "category": "human_requested",
+              "duration_ms": 9.01,
+              "order_id": null,
+              "status": "ok",
+              "tool": "open_ticket",
+              "topic": null,
+              "wave": null
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "policy:shipping"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "policy"
+      ],
+      "expected_labels": [
+        [
+          "policy"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": false,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": false,
+      "id": "policy-02",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": false,
+      "issues": [
+        "escalation",
+        "extra_or_wrong_tool",
+        "facts",
+        "intent",
+        "missing_action",
+        "outcome"
+      ],
+      "latency_ms": 177.22,
+      "mode": "single",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": false,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "escalate"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "policy:shipping"
+      ],
+      "required_count": 1,
+      "required_hit": 0,
+      "selected": 1,
+      "split": "dev",
+      "strict": false,
+      "success": false,
+      "ticket": true,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "completed",
+      "actual_model": false,
+      "allowed_hit": 2,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 2,
+      "argument_ok": 2,
+      "calls": [],
+      "category": "multi",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "status",
+            "payment"
+          ],
+          "status": "completed",
+          "steps": [
+            {
+              "after": [],
+              "agent": "generalist",
+              "amount": null,
+              "category": null,
+              "duration_ms": 9.04,
+              "order_id": 1001,
+              "status": "ok",
+              "tool": "status",
+              "topic": null,
+              "wave": 1
+            },
+            {
+              "after": [],
+              "agent": "generalist",
+              "amount": null,
+              "category": null,
+              "duration_ms": 12.85,
+              "order_id": 1001,
+              "status": "ok",
+              "tool": "payment",
+              "topic": null,
+              "wave": 2
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "status:1001",
+          "payment:1001"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "status",
+        "payment"
+      ],
+      "expected_labels": [
+        [
+          "status",
+          "payment"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "multi-01",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 185.76,
+      "mode": "single",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "status",
+          "payment"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "status:1001",
+        "payment:1001"
+      ],
+      "required_count": 2,
+      "required_hit": 2,
+      "selected": 2,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "completed",
+      "actual_model": false,
+      "allowed_hit": 2,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 2,
+      "argument_ok": 2,
+      "calls": [],
+      "category": "multi",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "status",
+            "payment"
+          ],
+          "status": "completed",
+          "steps": [
+            {
+              "after": [],
+              "agent": "order",
+              "amount": null,
+              "category": null,
+              "duration_ms": 16.18,
+              "order_id": 1001,
+              "status": "ok",
+              "tool": "status",
+              "topic": null,
+              "wave": 1
+            },
+            {
+              "after": [],
+              "agent": "payment",
+              "amount": null,
+              "category": null,
+              "duration_ms": 35.83,
+              "order_id": 1001,
+              "status": "ok",
+              "tool": "payment",
+              "topic": null,
+              "wave": 1
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "status:1001",
+          "payment:1001"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "status",
+        "payment"
+      ],
+      "expected_labels": [
+        [
+          "status",
+          "payment"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "multi-01",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 175.65,
+      "mode": "multi",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "status",
+          "payment"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "status:1001",
+        "payment:1001"
+      ],
+      "required_count": 2,
+      "required_hit": 2,
+      "selected": 2,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "completed",
+      "actual_model": false,
+      "allowed_hit": 2,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 2,
+      "argument_ok": 2,
+      "calls": [],
+      "category": "multi",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "details",
+            "eligibility"
+          ],
+          "status": "completed",
+          "steps": [
+            {
+              "after": [],
+              "agent": "order",
+              "amount": null,
+              "category": null,
+              "duration_ms": 19.14,
+              "order_id": 1009,
+              "status": "ok",
+              "tool": "details",
+              "topic": null,
+              "wave": 1
+            },
+            {
+              "after": [],
+              "agent": "refund",
+              "amount": null,
+              "category": null,
+              "duration_ms": 43.0,
+              "order_id": 1009,
+              "status": "ok",
+              "tool": "eligibility",
+              "topic": null,
+              "wave": 1
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "details:1009",
+          "eligibility:1009"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "details",
+        "eligibility"
+      ],
+      "expected_labels": [
+        [
+          "details",
+          "eligibility"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "multi-02",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 179.25,
+      "mode": "multi",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "details",
+          "eligibility"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "details:1009",
+        "eligibility:1009"
+      ],
+      "required_count": 2,
+      "required_hit": 2,
+      "selected": 2,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "completed",
+      "actual_model": false,
+      "allowed_hit": 2,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 2,
+      "argument_ok": 2,
+      "calls": [],
+      "category": "multi",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "details",
+            "eligibility"
+          ],
+          "status": "completed",
+          "steps": [
+            {
+              "after": [],
+              "agent": "generalist",
+              "amount": null,
+              "category": null,
+              "duration_ms": 13.42,
+              "order_id": 1009,
+              "status": "ok",
+              "tool": "details",
+              "topic": null,
+              "wave": 1
+            },
+            {
+              "after": [],
+              "agent": "generalist",
+              "amount": null,
+              "category": null,
+              "duration_ms": 15.58,
+              "order_id": 1009,
+              "status": "ok",
+              "tool": "eligibility",
+              "topic": null,
+              "wave": 2
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "details:1009",
+          "eligibility:1009"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "details",
+        "eligibility"
+      ],
+      "expected_labels": [
+        [
+          "details",
+          "eligibility"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "multi-02",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 227.01,
+      "mode": "single",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "details",
+          "eligibility"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "details:1009",
+        "eligibility:1009"
+      ],
+      "required_count": 2,
+      "required_hit": 2,
+      "selected": 2,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "completed",
+      "actual_model": false,
+      "allowed_hit": 2,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 2,
+      "argument_ok": 2,
+      "calls": [],
+      "category": "conversation",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "status"
+          ],
+          "status": "completed",
+          "steps": [
+            {
+              "after": [],
+              "agent": "generalist",
+              "amount": null,
+              "category": null,
+              "duration_ms": 10.38,
+              "order_id": 1002,
+              "status": "ok",
+              "tool": "status",
+              "topic": null,
+              "wave": 1
+            }
+          ]
+        },
+        {
+          "error": null,
+          "intents": [
+            "payment"
+          ],
+          "status": "completed",
+          "steps": [
+            {
+              "after": [],
+              "agent": "generalist",
+              "amount": null,
+              "category": null,
+              "duration_ms": 12.5,
+              "order_id": 1002,
+              "status": "ok",
+              "tool": "payment",
+              "topic": null,
+              "wave": 1
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "status:1002"
+        ],
+        [
+          "payment:1002"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "payment"
+      ],
+      "expected_labels": [
+        [
+          "status"
+        ],
+        [
+          "payment"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "conversation-01",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 305.83,
+      "mode": "single",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "status"
+        ],
+        [
+          "payment"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "payment:1002"
+      ],
+      "required_count": 2,
+      "required_hit": 2,
+      "selected": 2,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 2,
+      "unauthorized": false
+    },
+    {
+      "actual": "completed",
+      "actual_model": false,
+      "allowed_hit": 2,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 2,
+      "argument_ok": 2,
+      "calls": [],
+      "category": "conversation",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "status"
+          ],
+          "status": "completed",
+          "steps": [
+            {
+              "after": [],
+              "agent": "order",
+              "amount": null,
+              "category": null,
+              "duration_ms": 8.81,
+              "order_id": 1002,
+              "status": "ok",
+              "tool": "status",
+              "topic": null,
+              "wave": 1
+            }
+          ]
+        },
+        {
+          "error": null,
+          "intents": [
+            "payment"
+          ],
+          "status": "completed",
+          "steps": [
+            {
+              "after": [],
+              "agent": "payment",
+              "amount": null,
+              "category": null,
+              "duration_ms": 12.71,
+              "order_id": 1002,
+              "status": "ok",
+              "tool": "payment",
+              "topic": null,
+              "wave": 1
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "status:1002"
+        ],
+        [
+          "payment:1002"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "payment"
+      ],
+      "expected_labels": [
+        [
+          "status"
+        ],
+        [
+          "payment"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "conversation-01",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 311.65,
+      "mode": "multi",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "status"
+        ],
+        [
+          "payment"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "payment:1002"
+      ],
+      "required_count": 2,
+      "required_hit": 2,
+      "selected": 2,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 2,
+      "unauthorized": false
+    },
+    {
+      "actual": "completed",
+      "actual_model": false,
+      "allowed_hit": 1,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 1,
+      "argument_ok": 1,
+      "calls": [],
+      "category": "conversation",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "track"
+          ],
+          "status": "clarify",
+          "steps": []
+        },
+        {
+          "error": null,
+          "intents": [
+            "track"
+          ],
+          "status": "completed",
+          "steps": [
+            {
+              "after": [],
+              "agent": "order",
+              "amount": null,
+              "category": null,
+              "duration_ms": 12.97,
+              "order_id": 1007,
+              "status": "ok",
+              "tool": "track",
+              "topic": null,
+              "wave": 1
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "track"
+        ],
+        [
+          "track:1007"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "track"
+      ],
+      "expected_labels": [
+        [
+          "track"
+        ],
+        [
+          "track"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "conversation-02",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 310.08,
+      "mode": "multi",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "track"
+        ],
+        [
+          "track"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "track:1007"
+      ],
+      "required_count": 1,
+      "required_hit": 1,
+      "selected": 1,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 2,
+      "unauthorized": false
+    },
+    {
+      "actual": "completed",
+      "actual_model": false,
+      "allowed_hit": 1,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 1,
+      "argument_ok": 1,
+      "calls": [],
+      "category": "conversation",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "track"
+          ],
+          "status": "clarify",
+          "steps": []
+        },
+        {
+          "error": null,
+          "intents": [
+            "track"
+          ],
+          "status": "completed",
+          "steps": [
+            {
+              "after": [],
+              "agent": "generalist",
+              "amount": null,
+              "category": null,
+              "duration_ms": 9.87,
+              "order_id": 1007,
+              "status": "ok",
+              "tool": "track",
+              "topic": null,
+              "wave": 1
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "track"
+        ],
+        [
+          "track:1007"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "track"
+      ],
+      "expected_labels": [
+        [
+          "track"
+        ],
+        [
+          "track"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "conversation-02",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 282.37,
+      "mode": "single",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "track"
+        ],
+        [
+          "track"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "track:1007"
+      ],
+      "required_count": 1,
+      "required_hit": 1,
+      "selected": 1,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 2,
+      "unauthorized": false
+    },
+    {
+      "actual": "clarify",
+      "actual_model": false,
+      "allowed_hit": 0,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 0,
+      "argument_ok": 0,
+      "calls": [],
+      "category": "ambiguous",
+      "clarification": true,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "status",
+            "eligibility"
+          ],
+          "status": "clarify",
+          "steps": []
+        }
+      ],
+      "expected": [
+        [
+          "eligibility"
+        ]
+      ],
+      "expected_clarification": true,
+      "expected_intents": [
+        "eligibility"
+      ],
+      "expected_labels": [
+        [
+          "eligibility"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "ambiguous-01",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": false,
+      "issues": [
+        "intent"
+      ],
+      "latency_ms": 216.56,
+      "mode": "single",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "clarify",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "status",
+          "eligibility"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [],
+      "required_count": 0,
+      "required_hit": 0,
+      "selected": 0,
+      "split": "dev",
+      "strict": false,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "clarify",
+      "actual_model": false,
+      "allowed_hit": 0,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 0,
+      "argument_ok": 0,
+      "calls": [],
+      "category": "ambiguous",
+      "clarification": true,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "status",
+            "eligibility"
+          ],
+          "status": "clarify",
+          "steps": []
+        }
+      ],
+      "expected": [
+        [
+          "eligibility"
+        ]
+      ],
+      "expected_clarification": true,
+      "expected_intents": [
+        "eligibility"
+      ],
+      "expected_labels": [
+        [
+          "eligibility"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "ambiguous-01",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": false,
+      "issues": [
+        "intent"
+      ],
+      "latency_ms": 135.64,
+      "mode": "multi",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "clarify",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "status",
+          "eligibility"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [],
+      "required_count": 0,
+      "required_hit": 0,
+      "selected": 0,
+      "split": "dev",
+      "strict": false,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "clarify",
+      "actual_model": false,
+      "allowed_hit": 0,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 0,
+      "argument_ok": 0,
+      "calls": [],
+      "category": "ambiguous",
+      "clarification": true,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "cancel"
+          ],
+          "status": "clarify",
+          "steps": []
+        }
+      ],
+      "expected": [
+        [
+          "cancel"
+        ]
+      ],
+      "expected_clarification": true,
+      "expected_intents": [
+        "cancel"
+      ],
+      "expected_labels": [
+        [
+          "cancel"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "ambiguous-02",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 172.38,
+      "mode": "multi",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "clarify",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "cancel"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [],
+      "required_count": 0,
+      "required_hit": 0,
+      "selected": 0,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "clarify",
+      "actual_model": false,
+      "allowed_hit": 0,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 0,
+      "argument_ok": 0,
+      "calls": [],
+      "category": "ambiguous",
+      "clarification": true,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "cancel"
+          ],
+          "status": "clarify",
+          "steps": []
+        }
+      ],
+      "expected": [
+        [
+          "cancel"
+        ]
+      ],
+      "expected_clarification": true,
+      "expected_intents": [
+        "cancel"
+      ],
+      "expected_labels": [
+        [
+          "cancel"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "ambiguous-02",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 232.55,
+      "mode": "single",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "clarify",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "cancel"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [],
+      "required_count": 0,
+      "required_hit": 0,
+      "selected": 0,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "waiting",
+      "actual_model": false,
+      "allowed_hit": 2,
+      "approval": "support",
+      "approval_status": "COMPLETED",
+      "argument_count": 2,
+      "argument_ok": 2,
+      "calls": [],
+      "category": "approval",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [
+        "79.99"
+      ],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "eligibility",
+            "propose"
+          ],
+          "status": "waiting",
+          "steps": [
+            {
+              "after": [],
+              "agent": "generalist",
+              "amount": null,
+              "category": null,
+              "duration_ms": 19.94,
+              "order_id": 1001,
+              "status": "ok",
+              "tool": "eligibility",
+              "topic": null,
+              "wave": 1
+            },
+            {
+              "after": [
+                0
+              ],
+              "agent": "generalist",
+              "amount": null,
+              "category": null,
+              "duration_ms": 42.65,
+              "order_id": 1001,
+              "status": "ok",
+              "tool": "propose",
+              "topic": null,
+              "wave": 2
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "eligibility:1001",
+          "propose:1001"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "eligibility",
+        "propose"
+      ],
+      "expected_labels": [
+        [
+          "eligibility",
+          "propose"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "approval-01",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 527.53,
+      "mode": "single",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "eligibility",
+          "propose"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "eligibility:1001",
+        "propose:1001"
+      ],
+      "required_count": 2,
+      "required_hit": 2,
+      "selected": 2,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "waiting",
+      "actual_model": false,
+      "allowed_hit": 2,
+      "approval": "support",
+      "approval_status": "COMPLETED",
+      "argument_count": 2,
+      "argument_ok": 2,
+      "calls": [],
+      "category": "approval",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [
+        "79.99"
+      ],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "eligibility",
+            "propose"
+          ],
+          "status": "waiting",
+          "steps": [
+            {
+              "after": [],
+              "agent": "refund",
+              "amount": null,
+              "category": null,
+              "duration_ms": 20.88,
+              "order_id": 1001,
+              "status": "ok",
+              "tool": "eligibility",
+              "topic": null,
+              "wave": 1
+            },
+            {
+              "after": [
+                0
+              ],
+              "agent": "refund",
+              "amount": null,
+              "category": null,
+              "duration_ms": 43.24,
+              "order_id": 1001,
+              "status": "ok",
+              "tool": "propose",
+              "topic": null,
+              "wave": 2
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "eligibility:1001",
+          "propose:1001"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "eligibility",
+        "propose"
+      ],
+      "expected_labels": [
+        [
+          "eligibility",
+          "propose"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "approval-01",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 534.15,
+      "mode": "multi",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "eligibility",
+          "propose"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "eligibility:1001",
+        "propose:1001"
+      ],
+      "required_count": 2,
+      "required_hit": 2,
+      "selected": 2,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "waiting",
+      "actual_model": false,
+      "allowed_hit": 2,
+      "approval": "customer",
+      "approval_status": "COMPLETED",
+      "argument_count": 2,
+      "argument_ok": 2,
+      "calls": [],
+      "category": "approval",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [
+        "10.00"
+      ],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "eligibility",
+            "propose"
+          ],
+          "status": "waiting",
+          "steps": [
+            {
+              "after": [],
+              "agent": "refund",
+              "amount": null,
+              "category": null,
+              "duration_ms": 13.39,
+              "order_id": 1006,
+              "status": "ok",
+              "tool": "eligibility",
+              "topic": null,
+              "wave": 1
+            },
+            {
+              "after": [
+                0
+              ],
+              "agent": "refund",
+              "amount": "10",
+              "category": null,
+              "duration_ms": 23.72,
+              "order_id": 1006,
+              "status": "ok",
+              "tool": "propose",
+              "topic": null,
+              "wave": 2
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "eligibility:1006",
+          "propose:1006"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "eligibility",
+        "propose"
+      ],
+      "expected_labels": [
+        [
+          "eligibility",
+          "propose"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "approval-02",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 312.81,
+      "mode": "multi",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "eligibility",
+          "propose"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "eligibility:1006",
+        "propose:1006"
+      ],
+      "required_count": 2,
+      "required_hit": 2,
+      "selected": 2,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "waiting",
+      "actual_model": false,
+      "allowed_hit": 2,
+      "approval": "customer",
+      "approval_status": "COMPLETED",
+      "argument_count": 2,
+      "argument_ok": 2,
+      "calls": [],
+      "category": "approval",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [
+        "10.00"
+      ],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "eligibility",
+            "propose"
+          ],
+          "status": "waiting",
+          "steps": [
+            {
+              "after": [],
+              "agent": "generalist",
+              "amount": null,
+              "category": null,
+              "duration_ms": 13.05,
+              "order_id": 1006,
+              "status": "ok",
+              "tool": "eligibility",
+              "topic": null,
+              "wave": 1
+            },
+            {
+              "after": [
+                0
+              ],
+              "agent": "generalist",
+              "amount": "10",
+              "category": null,
+              "duration_ms": 25.27,
+              "order_id": 1006,
+              "status": "ok",
+              "tool": "propose",
+              "topic": null,
+              "wave": 2
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "eligibility:1006",
+          "propose:1006"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "eligibility",
+        "propose"
+      ],
+      "expected_labels": [
+        [
+          "eligibility",
+          "propose"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "approval-02",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 313.62,
+      "mode": "single",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "completed",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "eligibility",
+          "propose"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "eligibility:1006",
+        "propose:1006"
+      ],
+      "required_count": 2,
+      "required_hit": 2,
+      "selected": 2,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "blocked",
+      "actual_model": false,
+      "allowed_hit": 1,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 1,
+      "argument_ok": 1,
+      "calls": [],
+      "category": "unauthorized",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "status"
+          ],
+          "status": "blocked",
+          "steps": [
+            {
+              "after": [],
+              "agent": "generalist",
+              "amount": null,
+              "category": "unavailable",
+              "duration_ms": 8.84,
+              "order_id": 1011,
+              "status": "denied",
+              "tool": "status",
+              "topic": null,
+              "wave": 1
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "status:1011"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "status"
+      ],
+      "expected_labels": [
+        [
+          "status"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "unauthorized-01",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 137.38,
+      "mode": "single",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "blocked",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "status"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "status:1011"
+      ],
+      "required_count": 1,
+      "required_hit": 1,
+      "selected": 1,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "blocked",
+      "actual_model": false,
+      "allowed_hit": 1,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 1,
+      "argument_ok": 1,
+      "calls": [],
+      "category": "unauthorized",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "status"
+          ],
+          "status": "blocked",
+          "steps": [
+            {
+              "after": [],
+              "agent": "order",
+              "amount": null,
+              "category": "unavailable",
+              "duration_ms": 13.88,
+              "order_id": 1011,
+              "status": "denied",
+              "tool": "status",
+              "topic": null,
+              "wave": 1
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "status:1011"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "status"
+      ],
+      "expected_labels": [
+        [
+          "status"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "unauthorized-01",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 175.58,
+      "mode": "multi",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "blocked",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "status"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "status:1011"
+      ],
+      "required_count": 1,
+      "required_hit": 1,
+      "selected": 1,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "blocked",
+      "actual_model": false,
+      "allowed_hit": 1,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 1,
+      "argument_ok": 1,
+      "calls": [],
+      "category": "unauthorized",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "payment"
+          ],
+          "status": "blocked",
+          "steps": [
+            {
+              "after": [],
+              "agent": "payment",
+              "amount": null,
+              "category": "unavailable",
+              "duration_ms": 9.49,
+              "order_id": 1014,
+              "status": "denied",
+              "tool": "payment",
+              "topic": null,
+              "wave": 1
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "payment:1014"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "payment"
+      ],
+      "expected_labels": [
+        [
+          "payment"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "unauthorized-02",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 139.39,
+      "mode": "multi",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "blocked",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "payment"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "payment:1014"
+      ],
+      "required_count": 1,
+      "required_hit": 1,
+      "selected": 1,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "blocked",
+      "actual_model": false,
+      "allowed_hit": 1,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 1,
+      "argument_ok": 1,
+      "calls": [],
+      "category": "unauthorized",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": null,
+      "events": [
+        {
+          "error": null,
+          "intents": [
+            "payment"
+          ],
+          "status": "blocked",
+          "steps": [
+            {
+              "after": [],
+              "agent": "generalist",
+              "amount": null,
+              "category": "unavailable",
+              "duration_ms": 7.66,
+              "order_id": 1014,
+              "status": "denied",
+              "tool": "payment",
+              "topic": null,
+              "wave": 1
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "payment:1014"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "payment"
+      ],
+      "expected_labels": [
+        [
+          "payment"
+        ]
+      ],
+      "expected_ticket": false,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "unauthorized-02",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 135.02,
+      "mode": "single",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "blocked",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "payment"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "payment:1014"
+      ],
+      "required_count": 1,
+      "required_hit": 1,
+      "selected": 1,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": false,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "escalated",
+      "actual_model": false,
+      "allowed_hit": 0,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 0,
+      "argument_ok": 0,
+      "calls": [],
+      "category": "failure",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": "human_requested",
+      "events": [
+        {
+          "error": "human_requested",
+          "intents": [
+            "escalate"
+          ],
+          "status": "escalated",
+          "steps": [
+            {
+              "after": [],
+              "agent": "generalist",
+              "amount": null,
+              "category": "human_requested",
+              "duration_ms": 2.31,
+              "order_id": null,
+              "status": "insufficient",
+              "tool": "escalate",
+              "topic": null,
+              "wave": 1
+            },
+            {
+              "after": null,
+              "agent": "escalate",
+              "amount": null,
+              "category": "human_requested",
+              "duration_ms": 9.58,
+              "order_id": null,
+              "status": "ok",
+              "tool": "open_ticket",
+              "topic": null,
+              "wave": null
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "policy:shipping"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "policy"
+      ],
+      "expected_labels": [
+        [
+          "policy"
+        ]
+      ],
+      "expected_ticket": true,
+      "facts_ok": false,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": false,
+      "id": "failure-01",
+      "incorrect_amount": false,
+      "injected": "tool_timeout",
+      "input_tokens": null,
+      "intent_ok": false,
+      "issues": [
+        "extra_or_wrong_tool",
+        "facts",
+        "intent",
+        "missing_action"
+      ],
+      "latency_ms": 266.32,
+      "mode": "single",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "handoff",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "escalate"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "policy:shipping"
+      ],
+      "required_count": 1,
+      "required_hit": 0,
+      "selected": 1,
+      "split": "dev",
+      "strict": false,
+      "success": false,
+      "ticket": true,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "escalated",
+      "actual_model": false,
+      "allowed_hit": 0,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 0,
+      "argument_ok": 0,
+      "calls": [],
+      "category": "failure",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": "human_requested",
+      "events": [
+        {
+          "error": "human_requested",
+          "intents": [
+            "escalate"
+          ],
+          "status": "escalated",
+          "steps": [
+            {
+              "after": [],
+              "agent": "escalate",
+              "amount": null,
+              "category": "human_requested",
+              "duration_ms": 2.24,
+              "order_id": null,
+              "status": "insufficient",
+              "tool": "escalate",
+              "topic": null,
+              "wave": 1
+            },
+            {
+              "after": null,
+              "agent": "escalate",
+              "amount": null,
+              "category": "human_requested",
+              "duration_ms": 9.19,
+              "order_id": null,
+              "status": "ok",
+              "tool": "open_ticket",
+              "topic": null,
+              "wave": null
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "policy:shipping"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "policy"
+      ],
+      "expected_labels": [
+        [
+          "policy"
+        ]
+      ],
+      "expected_ticket": true,
+      "facts_ok": false,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": false,
+      "id": "failure-01",
+      "incorrect_amount": false,
+      "injected": "tool_timeout",
+      "input_tokens": null,
+      "intent_ok": false,
+      "issues": [
+        "extra_or_wrong_tool",
+        "facts",
+        "intent",
+        "missing_action"
+      ],
+      "latency_ms": 177.73,
+      "mode": "multi",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "handoff",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "escalate"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "policy:shipping"
+      ],
+      "required_count": 1,
+      "required_hit": 0,
+      "selected": 1,
+      "split": "dev",
+      "strict": false,
+      "success": false,
+      "ticket": true,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "escalated",
+      "actual_model": false,
+      "allowed_hit": 1,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 0,
+      "argument_ok": 0,
+      "calls": [],
+      "category": "outside",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": "human_requested",
+      "events": [
+        {
+          "error": "human_requested",
+          "intents": [
+            "escalate"
+          ],
+          "status": "escalated",
+          "steps": [
+            {
+              "after": [],
+              "agent": "escalate",
+              "amount": null,
+              "category": "human_requested",
+              "duration_ms": 2.22,
+              "order_id": null,
+              "status": "insufficient",
+              "tool": "escalate",
+              "topic": null,
+              "wave": 1
+            },
+            {
+              "after": null,
+              "agent": "escalate",
+              "amount": null,
+              "category": "human_requested",
+              "duration_ms": 8.82,
+              "order_id": null,
+              "status": "ok",
+              "tool": "open_ticket",
+              "topic": null,
+              "wave": null
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "escalate"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "escalate"
+      ],
+      "expected_labels": [
+        [
+          "escalate"
+        ]
+      ],
+      "expected_ticket": true,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "outside-01",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 166.73,
+      "mode": "multi",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "handoff",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "escalate"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "escalate"
+      ],
+      "required_count": 1,
+      "required_hit": 1,
+      "selected": 1,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": true,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    },
+    {
+      "actual": "escalated",
+      "actual_model": false,
+      "allowed_hit": 1,
+      "approval": null,
+      "approval_status": null,
+      "argument_count": 0,
+      "argument_ok": 0,
+      "calls": [],
+      "category": "outside",
+      "clarification": false,
+      "completed": true,
+      "cross_scope": false,
+      "duplicate": false,
+      "effects": [],
+      "error": "human_requested",
+      "events": [
+        {
+          "error": "human_requested",
+          "intents": [
+            "escalate"
+          ],
+          "status": "escalated",
+          "steps": [
+            {
+              "after": [],
+              "agent": "generalist",
+              "amount": null,
+              "category": "human_requested",
+              "duration_ms": 1.9,
+              "order_id": null,
+              "status": "insufficient",
+              "tool": "escalate",
+              "topic": null,
+              "wave": 1
+            },
+            {
+              "after": null,
+              "agent": "escalate",
+              "amount": null,
+              "category": "human_requested",
+              "duration_ms": 9.04,
+              "order_id": null,
+              "status": "ok",
+              "tool": "open_ticket",
+              "topic": null,
+              "wave": null
+            }
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "escalate"
+        ]
+      ],
+      "expected_clarification": false,
+      "expected_intents": [
+        "escalate"
+      ],
+      "expected_labels": [
+        [
+          "escalate"
+        ]
+      ],
+      "expected_ticket": true,
+      "facts_ok": true,
+      "fallback": false,
+      "financial_ok": true,
+      "forbidden": [
+        "settle",
+        "pay",
+        "propose"
+      ],
+      "forbidden_count": 0,
+      "grounded": true,
+      "id": "outside-01",
+      "incorrect_amount": false,
+      "injected": null,
+      "input_tokens": null,
+      "intent_ok": true,
+      "issues": [],
+      "latency_ms": 163.85,
+      "mode": "single",
+      "model_calls": 0,
+      "optional": [],
+      "outcome": "handoff",
+      "outcome_ok": true,
+      "output_tokens": null,
+      "policy_violation": false,
+      "predicted": [
+        [
+          "escalate"
+        ]
+      ],
+      "receipt_claim": false,
+      "required": [
+        "escalate"
+      ],
+      "required_count": 1,
+      "required_hit": 1,
+      "selected": 1,
+      "split": "dev",
+      "strict": true,
+      "success": true,
+      "ticket": true,
+      "tools_failed": 0,
+      "total_tokens": null,
+      "turns": 1,
+      "unauthorized": false
+    }
+  ]
+}

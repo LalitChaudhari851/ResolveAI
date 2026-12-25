@@ -23,7 +23,9 @@ $env:RESOLVE_PROVIDER='offline'
 $env:RESOLVE_FALLBACK=''
 $env:RESOLVE_TOOL_TRANSPORT='direct'
 $env:RESOLVE_KNOWLEDGE_PROVIDER='synthetic'
-$env:RESOLVE_JWT_SECRET=(& $py -c "import secrets;print(secrets.token_urlsafe(48))")
+New-Item -ItemType Directory -Path .local -Force | Out-Null
+$env:RESOLVE_JWT_SECRET = (& $py -c "import re, secrets; from pathlib import Path; p = Path('.local/jwt_secret'); k = p.read_text(encoding='ascii').strip() if p.exists() else ''; valid = bool(re.fullmatch(r'[A-Za-z0-9_-]{43,256}', k) and len(set(k)) >= 16); k = k if valid else secrets.token_urlsafe(48); p.write_text(k, encoding='ascii') if not valid else None; print(k)")
+if ($LASTEXITCODE -or -not $env:RESOLVE_JWT_SECRET) {throw 'Failed to load or create local JWT secret'}
 if ($Initialize) {
     if (Test-Path -LiteralPath .local/dashboard.db) {throw 'Dashboard database already exists. Restart without -Initialize.'}
     New-Item -ItemType Directory -Path .local -Force | Out-Null

@@ -44,14 +44,20 @@ async function send<T>(
     headers["X-Resolve-Tab"] = sessionStorage.getItem(slot) || "";
   const end = AbortSignal.timeout(url === "/chat" ? 180000 : 40000);
   const version = generation;
-  const res = await fetch("/api" + url, {
-    method,
-    headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
-    signal: signal ? AbortSignal.any([signal, end]) : end,
-    credentials: "same-origin",
-    redirect: "error",
-  });
+  let res: Response;
+  try {
+    res = await fetch("/api" + url, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: signal ? AbortSignal.any([signal, end]) : end,
+      credentials: "same-origin",
+      redirect: "error",
+    });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") throw err;
+    throw new HttpError("Unable to reach the ResolveAI server.", 0);
+  }
   const result = await res.json().catch(() => null);
   if (version !== generation) throw new Error("Session changed");
   if (!res.ok)

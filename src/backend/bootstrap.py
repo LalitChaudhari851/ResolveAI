@@ -25,18 +25,27 @@ def main():
     ):
         raise SystemExit("Requires explicit local setup, a terminal and a local database.")
     check_database(engine)
-    seen = set()
+    accounts = {f"{role}@resolve.test": role for role in ROLES}
+    pending = {}
     try:
+        with transaction(engine) as db:
+            existing = set(db.scalars(select(User.email).where(User.email.in_(list(accounts)))))
+        # Never hold a SQLite writer lock while waiting for interactive input.
+        print("Finish all prompts to save the accounts. Passwords stay hidden while typing.")
+        for email in accounts:
+            if email in existing:
+                print(f"Existing account left unchanged: {email}")
+                continue
+            password = getpass(f"Choose a unique 15+ character passphrase for {email}: ")
+            if password != getpass("Repeat passphrase: ") or password in pending.values():
+                raise SystemExit("Distinct matching passphrases required. No changes saved.")
+            pending[email] = password
         with transaction(engine, write=True) as db:
-            for role in ROLES:
-                email = f"{role}@resolve.test"
+            for email, password in pending.items():
+                role = accounts[email]
                 if db.scalar(select(User.id).filter_by(email=email)):
                     print(f"Existing account left unchanged: {email}")
                     continue
-                password = getpass(f"Choose a unique 15+ character passphrase for {email}: ")
-                if password != getpass("Repeat passphrase: ") or password in seen:
-                    raise SystemExit("Distinct matching passphrases required. No changes saved.")
-                seen.add(password)
                 provision(db, email, password, 1, role, 1 if role == "customer" else None)
     except BusinessError as exc:
         raise SystemExit(str(exc)) from None

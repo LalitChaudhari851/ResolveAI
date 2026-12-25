@@ -51,7 +51,17 @@ def test_local_bootstrap_gated_atomic_and_repeatable(db, monkeypatch):
     with Session(db) as s:
         assert not s.scalar(select(User))
     passwords = iter([v for _ in range(4) for v in [secrets.token_urlsafe(25)] * 2])
-    monkeypatch.setattr(bootstrap, "getpass", lambda _: next(passwords))
+
+    def prompt(_):
+        # A second connection must be able to sign in during a setup prompt.
+        if db.dialect.name == "sqlite":
+            with db.connect() as other:
+                other.exec_driver_sql("PRAGMA busy_timeout=100")
+                other.exec_driver_sql("BEGIN IMMEDIATE")
+                other.rollback()
+        return next(passwords)
+
+    monkeypatch.setattr(bootstrap, "getpass", prompt)
     bootstrap.main()
     bootstrap.main()
     with Session(db) as s:

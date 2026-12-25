@@ -112,3 +112,44 @@ it("discards the session selector after rejected login", async () => {
   await expect(login({})).rejects.toMatchObject({ status: 401 });
   expect(sessionStorage.getItem("resolve-tab")).toBeNull();
 });
+
+it.each([
+  [401, /Invalid email, password, or workspace ID/],
+  [403, /blocked from this origin/i],
+  [429, /Too many sign-in attempts/i],
+  [500, /Unable to reach the ResolveAI server/i],
+])("shows distinct login error for HTTP %s", async (status, pattern) => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => Response.json({}, { status })),
+  );
+  render(<Login signedIn={vi.fn()} />);
+  fireEvent.change(screen.getByLabelText("Work email"), {
+    target: { value: "customer@resolve.test" },
+  });
+  fireEvent.change(screen.getByLabelText("Password"), {
+    target: { value: "some-long-password-123" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+  expect((await screen.findByRole("alert")).textContent).toMatch(pattern);
+});
+
+it("shows unreachable message when fetch rejects", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => {
+      throw new TypeError("Failed to fetch");
+    }),
+  );
+  render(<Login signedIn={vi.fn()} />);
+  fireEvent.change(screen.getByLabelText("Work email"), {
+    target: { value: "customer@resolve.test" },
+  });
+  fireEvent.change(screen.getByLabelText("Password"), {
+    target: { value: "some-long-password-123" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+  expect((await screen.findByRole("alert")).textContent).toMatch(
+    /Unable to reach the ResolveAI server/i,
+  );
+});

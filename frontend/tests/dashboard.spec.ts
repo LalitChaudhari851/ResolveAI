@@ -97,6 +97,40 @@ test("authenticated support and settlement across isolated sessions", async ({
   const s = await login("support");
   await expect(s.getByText("Case details")).toBeVisible();
   await inspect(s, "inbox");
+  // Phase 1 inbox workflow: select customer 1's order #1004 ticket (so customer can verify isolation & reopen)
+  await s.getByLabel("Search tickets").fill("1004");
+  await s.locator(".ticketList .case").first().click();
+  await expect(s.getByText("Order #1004").first()).toBeVisible();
+  await s.getByLabel("Ticket priority").selectOption("urgent");
+  await s.getByRole("button", { name: "Save priority" }).click();
+  await expect(s.locator(".badge.urgent").first()).toBeVisible();
+  const supportEmail = "support@resolve.test";
+  await s
+    .getByLabel("Ticket assignee")
+    .selectOption({ label: supportEmail + " (Support)" });
+  await s.getByRole("button", { name: "Save assignee" }).click();
+  await expect(s.locator("dl").getByText(supportEmail)).toBeVisible();
+  await s.getByRole("button", { name: "Internal note (staff only)" }).click();
+  const internalText = "Staff-only triage note XYZ-77";
+  await s.getByLabel("Internal note (hidden from customer)").fill(internalText);
+  await s.getByRole("button", { name: "Add internal note" }).click();
+  await expect(s.getByText(internalText)).toBeVisible();
+  await expect(s.locator("dl").getByText("Pending", { exact: true })).toBeVisible();
+  await s.getByRole("button", { name: "Public reply" }).click();
+  const publicText = "We received your ticket and are checking now.";
+  await s.getByLabel("Reply to ticket").fill(publicText);
+  await s.getByRole("button", { name: "Send reply" }).click();
+  await expect(s.getByText(publicText)).toBeVisible();
+  await expect(s.locator("dl").getByText("Pending", { exact: true })).toHaveCount(0);
+  await s.getByRole("button", { name: "Resolve ticket" }).click();
+  await s.getByRole("button", { name: "Confirm", exact: true }).click();
+  await expect(s.locator(".badge.closed").first()).toBeVisible();
+  // Manual SLA due date set in the past -> overdue check, then reset to default
+  await s.getByLabel("SLA due date").fill("2025-01-01T10:00");
+  await s.getByRole("button", { name: "Save SLA" }).click();
+  await expect(s.getByText("(manual)")).toBeVisible();
+  await s.getByRole("button", { name: "Reset SLA to default" }).click();
+  await expect(s.getByText("(default)")).toBeVisible();
   await go(s, "Approvals");
   await s.getByRole("button", { name: "Review order 1001" }).first().click();
   await expect(s.getByRole("button", { name: "Reject" })).toBeDisabled();
@@ -118,6 +152,22 @@ test("authenticated support and settlement across isolated sessions", async ({
   await c.reload();
   await expect(c.getByText(/^Receipt #/)).toBeVisible();
   await inspect(c, "receipt");
+  // Customer verifies public reply is visible, internal note & staff controls are hidden, and replying reopens ticket
+  await c.keyboard.press("Escape");
+  await go(c, "Support Inbox");
+  await c.getByLabel("Search tickets").fill("1004");
+  await c.locator(".ticketList .case").first().click();
+  await expect(c.getByText(publicText)).toBeVisible();
+  await expect(c.getByText(internalText)).toHaveCount(0);
+  await expect(c.getByRole("button", { name: "Internal note (staff only)" })).toHaveCount(0);
+  await expect(c.getByLabel("Ticket assignee")).toHaveCount(0);
+  await expect(c.getByLabel("Ticket priority")).toHaveCount(0);
+  await expect(c.getByText("Sending a reply will reopen this resolved ticket.")).toBeVisible();
+  const customerFollowup = "Thanks, please confirm when it ships.";
+  await c.getByLabel("Reply to ticket").fill(customerFollowup);
+  await c.getByRole("button", { name: "Send reply" }).click();
+  await expect(c.getByText(customerFollowup)).toBeVisible();
+  await expect(c.locator(".panel .badge.open").first()).toBeVisible();
   const proof = await (
     await request.get("http://127.0.0.1:8193/__qa/proof")
   ).json();
@@ -183,4 +233,14 @@ test("authenticated support and settlement across isolated sessions", async ({
   console.log([...new Set(errors)]);
   expect([...new Set(errors)]).toEqual([]);
   for (const p of [a, c, m, s]) await p.context().close();
+});
+
+test("shows clear login error on invalid credentials", async ({ page }) => {
+  await page.goto("/", { timeout: 90000 });
+  await page.getByLabel("Work email").fill("customer@resolve.test");
+  await page.getByLabel("Password", { exact: true }).fill("incorrect-password-12345");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Invalid email, password, or workspace ID.",
+  );
 });

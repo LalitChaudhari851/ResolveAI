@@ -91,7 +91,7 @@ def test_missing_order_dispute_then_ticket_replay(db, owner):
     assert b["ticket_id"] and "cannot be confirmed" in b["reply"]
     with Session(db) as s:
         t = s.scalars(select(SupportTicket).filter_by(workflow_ref=b["workflow_id"])).one()
-        assert t.details["priority"] == "high" and t.order_id == 1001
+        assert t.priority == "high" and "priority" not in (t.details or {}) and t.order_id == 1001
         assert t.details["references"] and t.details["next_action"]
         assert not Repository(s, owner).refunds(1001)
 

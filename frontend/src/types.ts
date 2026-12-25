@@ -76,11 +76,33 @@ export type Ticket = {
   subject: string;
   customer: number;
   order_id: number | null;
-  priority: string;
-  status: string;
+  priority: "normal" | "high" | "urgent";
+  status: "open" | "closed";
   date: string;
   updated: string;
   next_action: string | null;
+  assignee_id: string | null;
+  assignee_email: string | null;
+  sla_due_at: string | null;
+  sla_manual: boolean;
+  first_response_at: string | null;
+  overdue: boolean;
+  message_count?: number;
+};
+export type TicketMessage = {
+  id: number;
+  ticket_id: number;
+  author_id: string | null;
+  author_role: "customer" | "support" | "manager";
+  author_label: string;
+  visibility: "public" | "internal";
+  body: string;
+  created_at: string;
+};
+export type StaffMember = {
+  id: string;
+  email: string;
+  role: "support" | "manager";
 };
 export type Thread = { id: string; title: string; date: string };
 export type Step = {

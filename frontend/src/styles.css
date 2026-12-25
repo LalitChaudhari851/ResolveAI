@@ -908,6 +908,8 @@ h3 svg {
   .rejected,
   .blocked,
   .high,
+  .urgent,
+  .overdue,
   .disabled,
   .flagged,
   .denied,
@@ -915,6 +917,23 @@ h3 svg {
 ) {
   background: color-mix(in srgb, #ff4343 9%, var(--surface));
   color: var(--red);
+}
+.badge.internal,
+.internalBtn {
+  background: color-mix(in srgb, #f59e0b 14%, var(--surface));
+  color: var(--gold);
+  border-color: color-mix(in srgb, #f59e0b 40%, var(--line));
+}
+.ticketMsg.internalNote {
+  border-style: dashed;
+  border-color: color-mix(in srgb, #f59e0b 55%, var(--line));
+  background: color-mix(in srgb, #f59e0b 7%, var(--surface));
+}
+.ticketControls .inset {
+  gap: 12px;
+}
+.visibilityToggle button {
+  flex: 1 1 auto;
 }
 .receipt {
   display: flex;

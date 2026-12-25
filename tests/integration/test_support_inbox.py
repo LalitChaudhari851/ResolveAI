@@ -426,3 +426,175 @@ def test_login_errors_no_enumeration_and_origin_block(db, monkeypatch):
             assert limited.status_code == 429
     finally:
         api.app.dependency_overrides.clear()
+
+
+def test_reopen_ticket_always_gets_fresh_sla_due_date(db):
+    api.app.dependency_overrides[api.default_engine] = lambda: db
+    accounts(db)
+    old_created = now() - timedelta(days=5)
+    past_due = now() - timedelta(days=2)
+    with Session(db) as s, s.begin():
+        # 1) Backfilled closed ticket with NULL sla_due_at
+        t_null = SupportTicket(
+            tenant_id=1,
+            customer_id=1,
+            subject="Backfilled closed",
+            status="closed",
+            priority="high",
+            sla_due_at=None,
+            sla_manual=False,
+            created_at=old_created,
+            updated_at=old_created,
+        )
+        # 2) Closed ticket with expired default sla_due_at
+        t_expired = SupportTicket(
+            tenant_id=1,
+            customer_id=1,
+            subject="Expired closed default",
+            status="closed",
+            priority="urgent",
+            sla_due_at=past_due,
+            sla_manual=False,
+            created_at=old_created,
+            updated_at=old_created,
+        )
+        # 3) Closed ticket with expired manual sla_due_at (reopened by staff)
+        t_manual = SupportTicket(
+            tenant_id=1,
+            customer_id=1,
+            subject="Expired closed manual",
+            status="closed",
+            priority="normal",
+            sla_due_at=past_due,
+            sla_manual=True,
+            created_at=old_created,
+            updated_at=old_created,
+        )
+        s.add_all([t_null, t_expired, t_manual])
+        s.flush()
+        id_null, id_expired, id_manual = t_null.ticket_id, t_expired.ticket_id, t_manual.ticket_id
+
+    cust = TestClient(api.app, client=("127.0.0.1", 54321))
+    sup = TestClient(api.app, client=("127.0.0.1", 54321))
+    signin(cust, "customer")
+    signin(sup, "support")
+    try:
+        # Customer reopens backfilled closed ticket (sla_due_at was NULL)
+        before = now()
+        r1 = cust.post(
+            f"/v1/tickets/{id_null}/messages",
+            json={"body": "Please take another look.", "visibility": "public"},
+        )
+        after = now()
+        assert r1.status_code == 201
+        d1 = sup.get(f"/v1/dashboard/inbox/{id_null}").json()["ticket"]
+        due1 = datetime.fromisoformat(d1["sla_due_at"])
+        assert d1["status"] == "open" and d1["sla_manual"] is False and d1["overdue"] is False
+        assert default_sla_due("high", before) - timedelta(seconds=2) <= due1 <= default_sla_due("high", after) + timedelta(seconds=2)
+
+        # Customer reopens closed ticket with past SLA -> fresh urgent (4h) due date from reopen
+        before = now()
+        r2 = cust.post(
+            f"/v1/tickets/{id_expired}/messages",
+            json={"body": "Issue came back.", "visibility": "public"},
+        )
+        after = now()
+        assert r2.status_code == 201
+        d2 = sup.get(f"/v1/dashboard/inbox/{id_expired}").json()["ticket"]
+        due2 = datetime.fromisoformat(d2["sla_due_at"])
+        assert d2["status"] == "open" and d2["sla_manual"] is False and d2["overdue"] is False
+        assert default_sla_due("urgent", before) - timedelta(seconds=2) <= due2 <= default_sla_due("urgent", after) + timedelta(seconds=2)
+
+        # Staff reopens closed ticket with expired manual SLA -> fresh normal (72h) default from reopen
+        before = now()
+        r3 = sup.patch(f"/v1/operations/tickets/{id_manual}", json={"status": "open"})
+        after = now()
+        assert r3.status_code == 200
+        d3 = r3.json()
+        due3 = datetime.fromisoformat(d3["sla_due_at"])
+        assert d3["status"] == "open" and d3["sla_manual"] is False and d3["overdue"] is False
+        assert default_sla_due("normal", before) - timedelta(seconds=2) <= due3 <= default_sla_due("normal", after) + timedelta(seconds=2)
+
+        # Staff reopening WITH an explicit manual SLA in the same PATCH -> manual due date wins
+        assert sup.patch(f"/v1/operations/tickets/{id_manual}", json={"status": "closed"}).status_code == 200
+        manual_due = (now() + timedelta(hours=12)).replace(microsecond=0)
+        r4 = sup.patch(
+            f"/v1/operations/tickets/{id_manual}",
+            json={"status": "open", "sla_due_at": manual_due.isoformat()},
+        )
+        assert r4.status_code == 200
+        assert r4.json()["sla_manual"] is True
+        assert datetime.fromisoformat(r4.json()["sla_due_at"]) == manual_due
+    finally:
+        cust.close()
+        sup.close()
+        api.app.dependency_overrides.clear()
+
+
+def test_internal_note_excluded_from_linked_ai_context_and_all_apis(db):
+    from src.core.config import Identity
+    from src.database.models import Conversation
+    from src.workflows import storage
+    from src.workflows.types import Limits
+
+    api.app.dependency_overrides[api.default_engine] = lambda: db
+    accounts(db)
+    cust = TestClient(api.app, client=("127.0.0.1", 54321))
+    sup = TestClient(api.app, client=("127.0.0.1", 54321))
+    mgr = TestClient(api.app, client=("127.0.0.1", 54321))
+    adm = TestClient(api.app, client=("127.0.0.1", 54321))
+    for client, role in ((cust, "customer"), (sup, "support"), (mgr, "manager"), (adm, "administrator")):
+        signin(client, role)
+    try:
+        # Escalate inside an AI conversation to create a ticket genuinely linked via workflow_ref
+        esc = cust.post("/chat", json={"message": "I need to speak to a human about order 1001"})
+        assert esc.status_code == 200
+        sid = esc.json()["session_id"]
+        wid = esc.json()["workflow_id"]
+        tid = esc.json()["ticket_id"]
+        assert tid is not None
+
+        secret = "INTERNAL-ONLY-AI-CANARY-449911"
+        note_res = sup.post(
+            f"/v1/tickets/{tid}/messages",
+            json={"body": secret, "visibility": "internal"},
+        )
+        assert note_res.status_code == 201
+
+        # Verify storage.history() and storage.conversation() (direct AI prompt context) exclude it
+        owner = Identity(tenant_id=1, customer_id=1)
+        with Session(db) as s:
+            conv = s.scalar(select(Conversation).filter_by(session_id=sid, tenant_id=1, customer_id=1))
+            hist = storage.history(s, owner, conv.id, Limits.configured())
+        assert secret not in str(hist)
+        assert secret not in str(storage.conversation(db, owner, sid))
+
+        # Follow-up turn in the exact same linked AI conversation must not contain it
+        followup = cust.post("/chat", json={"message": "Where is my order 1001?", "session_id": sid})
+        assert followup.status_code == 200
+        assert secret not in str(followup.json())
+
+        # Check every customer, audit, and security-event read surface
+        for resp in (
+            cust.get("/v1/tickets"),
+            cust.get(f"/v1/tickets/{tid}/messages"),
+            cust.get("/v1/dashboard/inbox"),
+            cust.get(f"/v1/dashboard/inbox/{tid}"),
+            cust.get("/v1/conversations"),
+            cust.get(f"/v1/conversations/{sid}"),
+            cust.get("/v1/dashboard/threads"),
+            cust.get(f"/v1/dashboard/threads/{sid}"),
+            cust.get(f"/v1/workflows/{wid}"),
+            mgr.get("/v1/operations/audit"),
+            adm.get("/v1/admin/security-events"),
+        ):
+            assert resp.status_code == 200
+            assert secret not in resp.text
+
+        # Staff DOES still see it on the internal-capable endpoints
+        assert secret in sup.get(f"/v1/tickets/{tid}/messages").text
+        assert secret in sup.get(f"/v1/dashboard/inbox/{tid}").text
+    finally:
+        for client in (cust, sup, mgr, adm):
+            client.close()
+        api.app.dependency_overrides.clear()

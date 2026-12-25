@@ -275,23 +275,32 @@ def update_ticket(db: Database, actor: Cases, tid: int, body: TicketChange) -> T
                     )
                 t.assignee_id = body.assignee_id
                 changed.append("assignee")
+        was_closed = t.status == "closed"
+        reopened = False
         if "status" in fields:
             if body.status is None:
                 raise InvalidRequestError("Status cannot be null.")
             t.status = body.status
+            reopened = was_closed and t.status == "open"
             changed.append(f"status={t.status}")
         if "priority" in fields:
             if body.priority is None:
                 raise InvalidRequestError("Priority cannot be null.")
             t.priority = body.priority
             changed.append(f"priority={t.priority}")
-            if "sla_due_at" not in fields and not t.sla_manual and t.status == "open":
+            if "sla_due_at" not in fields and not t.sla_manual and not reopened and t.status == "open":
                 t.sla_due_at = default_sla_due(t.priority, t.created_at)
+        if reopened and "sla_due_at" not in fields:
+            t.sla_due_at = default_sla_due(t.priority, now())
+            t.sla_manual = False
+            changed.append("sla=reopened")
         if "sla_due_at" in fields:
             if body.sla_due_at is None:
                 t.sla_manual = False
                 t.sla_due_at = (
-                    default_sla_due(t.priority, t.created_at) if t.status == "open" else None
+                    default_sla_due(t.priority, now() if reopened else t.created_at)
+                    if t.status == "open"
+                    else None
                 )
                 changed.append("sla=default")
             else:
@@ -301,8 +310,6 @@ def update_ticket(db: Database, actor: Cases, tid: int, body: TicketChange) -> T
                 t.sla_due_at = due.astimezone(UTC)
                 t.sla_manual = True
                 changed.append("sla=manual")
-        if "status" in fields and t.status == "open" and t.sla_due_at is None and not t.sla_manual:
-            t.sla_due_at = default_sla_due(t.priority, now())
         t.updated_at = now()
         audit(
             s,
@@ -385,8 +392,8 @@ def post_ticket_message(
         if for_customer and t.status == "closed":
             t.status = "open"
             reopened = True
-            if t.sla_due_at is None and not t.sla_manual:
-                t.sla_due_at = default_sla_due(t.priority, ts)
+            t.sla_due_at = default_sla_due(t.priority, ts)
+            t.sla_manual = False
         if not for_customer and body.visibility == "public" and t.first_response_at is None:
             t.first_response_at = ts
         t.updated_at = ts

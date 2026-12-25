@@ -8,8 +8,18 @@ from decimal import Decimal
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from src.core.config import default_sla_due
 from src.database.engine import get_engine
-from src.database.models import Customer, Order, OrderItem, Payment, Refund, SupportTicket, Tenant
+from src.database.models import (
+    Customer,
+    Order,
+    OrderItem,
+    Payment,
+    Refund,
+    SupportTicket,
+    Tenant,
+    now,
+)
 
 DEMO = [
     ("Alice Chen", "Wireless Headphones", "delivered", "79.99", "paid", "2026-06-01"),
@@ -119,13 +129,32 @@ def seed(session: Session, *, tenants=3, customers=100, orders=500, random_seed=
                     ),
                 )
             )
+            ticket_status = "open" if status == "requested" else "closed"
+            created = now()
             tickets.append(
                 SupportTicket(
-                    **ids, subject=reason, status="open" if status == "requested" else "closed"
+                    **ids,
+                    subject=reason,
+                    status=ticket_status,
+                    priority="normal",
+                    sla_due_at=default_sla_due("normal", created) if ticket_status == "open" else None,
+                    created_at=created,
+                    updated_at=created,
                 )
             )
         elif paid == "failed":
-            tickets.append(SupportTicket(**ids, subject="Payment failed", status="open"))
+            created = now()
+            tickets.append(
+                SupportTicket(
+                    **ids,
+                    subject="Payment failed",
+                    status="open",
+                    priority="high",
+                    sla_due_at=default_sla_due("high", created),
+                    created_at=created,
+                    updated_at=created,
+                )
+            )
     session.flush()
     session.add_all(lines + payments + tickets)
     session.flush()

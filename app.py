@@ -126,7 +126,7 @@ def tickets():
                 f"#{row['ticket_id']}   ·   Order {row['order_id'] or 'unlinked'}   ·   {row['status']}"
             )
             st.text(row["subject"])
-            if row["priority"] == "high":
+            if row["priority"] in {"high", "urgent"}:
                 st.warning("Escalated case")
             if row["next_action"]:
                 st.caption(row["next_action"])

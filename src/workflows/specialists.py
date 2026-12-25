@@ -5,9 +5,10 @@ from typing import Protocol
 
 from sqlalchemy import select
 
+from src.core.config import default_sla_due
 from src.core.exceptions import BusinessError, DatabaseOperationError, ResourceNotFoundError
 from src.database.engine import transaction
-from src.database.models import ApprovalRequest, IdempotencyRecord, Order, SupportTicket
+from src.database.models import ApprovalRequest, IdempotencyRecord, Order, SupportTicket, now
 from src.database.repositories import Repository
 from src.schemas.refund import RefundRequest, RefundResult
 from src.services.approvals import create_approval_request, proposal
@@ -186,9 +187,10 @@ def ticket(run, results, reason):
             )
         )
         high = "reconcile" in issues
+        priority = "high" if high else "normal"
+        created = now()
         details = dict(
             reason=reason,
-            priority="high" if high else "normal",
             summary="Review " + ", ".join(issues or ["support request"]),
             references=[ref for r in verified for ref in r.evidence],
             unresolved=issues,
@@ -202,6 +204,10 @@ def ticket(run, results, reason):
             workflow_ref=run.w.id,
             subject=details["summary"][:120],
             status="open",
+            priority=priority,
+            sla_due_at=default_sla_due(priority, created),
+            created_at=created,
+            updated_at=created,
             details=details,
         )
         db.add(row)

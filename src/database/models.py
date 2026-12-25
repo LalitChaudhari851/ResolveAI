@@ -18,6 +18,7 @@ from sqlalchemy import (
     TypeDecorator,
     UniqueConstraint,
     event,
+    false,
     inspect,
     text,
 )
@@ -237,6 +238,11 @@ class SupportTicket(Owner, Times, Base):
     details: Mapped[dict | None] = mapped_column(JSON)
     subject: Mapped[str] = mapped_column(String(120))
     status: Mapped[str] = mapped_column(String(16))
+    priority: Mapped[str] = mapped_column(String(16), default="normal", server_default="normal")
+    assignee_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    sla_due_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    sla_manual: Mapped[bool] = mapped_column(default=False, server_default=false())
+    first_response_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     __table_args__ = (
         order_fk(),
         ForeignKeyConstraint(
@@ -244,9 +250,47 @@ class SupportTicket(Owner, Times, Base):
             ["customers.tenant_id", "customers.customer_id"],
             name="fk_ticket_owner",
         ),
+        ForeignKeyConstraint(
+            ["assignee_id", "tenant_id"],
+            ["tenant_memberships.user_id", "tenant_memberships.tenant_id"],
+            name="fk_ticket_assignee",
+        ),
+        UniqueConstraint("tenant_id", "customer_id", "ticket_id", name="uq_ticket_scope"),
         UniqueConstraint("workflow_ref", name="uq_ticket_workflow"),
         CheckConstraint("status IN ('open','closed')"),
+        CheckConstraint("priority IN ('normal','high','urgent')", name="ck_ticket_priority"),
         Index("ix_tickets_owner", "tenant_id", "customer_id", "status"),
+        Index("ix_tickets_sla", "tenant_id", "status", "sla_due_at"),
+        Index("ix_tickets_assignee", "tenant_id", "assignee_id"),
+    )
+
+
+class TicketMessage(Owner, Base):
+    __tablename__ = "ticket_messages"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ticket_id: Mapped[int]
+    author_id: Mapped[str] = mapped_column(String(32), ForeignKey("users.id"))
+    author_role: Mapped[str] = mapped_column(String(16))
+    visibility: Mapped[str] = mapped_column(String(16))
+    body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=now)
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "customer_id", "ticket_id"],
+            ["support_tickets.tenant_id", "support_tickets.customer_id", "support_tickets.ticket_id"],
+            name="fk_ticket_message_ticket",
+        ),
+        CheckConstraint("author_role IN ('customer','support','manager')", name="ck_ticket_msg_role"),
+        CheckConstraint("visibility IN ('public','internal')", name="ck_ticket_msg_visibility"),
+        CheckConstraint(
+            "author_role <> 'customer' OR visibility = 'public'",
+            name="ck_ticket_msg_customer_public",
+        ),
+        CheckConstraint(
+            "length(trim(body)) > 0 AND length(body) <= 4000",
+            name="ck_ticket_msg_body",
+        ),
+        Index("ix_ticket_messages_ticket", "tenant_id", "ticket_id", "visibility", "id"),
     )
 
 
@@ -566,3 +610,5 @@ class SecurityEvent(Base):
 
 event.listen(SecurityEvent, "before_update", append_only)
 event.listen(SecurityEvent, "before_delete", append_only)
+event.listen(TicketMessage, "before_update", append_only)
+event.listen(TicketMessage, "before_delete", append_only)

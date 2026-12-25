@@ -1,6 +1,7 @@
 """Server-owned business scope with optional runtime identity references."""
 
 import os
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -10,6 +11,20 @@ ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / ".env")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+
+TICKET_PRIORITIES = ("normal", "high", "urgent")
+SLA_HOURS: dict[str, int] = {
+    "urgent": 4,
+    "high": 24,
+    "normal": 72,
+}
+
+
+def default_sla_due(priority: str, created_at: datetime) -> datetime:
+    if priority not in SLA_HOURS:
+        raise ValueError(f"Unsupported ticket priority: {priority}")
+    base = created_at.replace(tzinfo=UTC) if created_at.tzinfo is None else created_at.astimezone(UTC)
+    return base + timedelta(hours=SLA_HOURS[priority])
 
 
 class Identity(BaseModel):

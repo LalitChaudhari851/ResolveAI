@@ -10,7 +10,19 @@ Set-Location -LiteralPath 'C:\Users\lalit\Desktop\Data Science\ResolveAI'
 .\scripts\dashboard.ps1 -Service api -Initialize -TicketHistory
 ```
 
-The optional -TicketHistory switch adds 54 reproducible synthetic tickets for another customer in the same tenant. Repeating it skips existing fixture references. It never inserts approval decisions, financial effects or usage metrics. Set four different private passphrases at the prompts. Use at least 15 characters and eight distinct characters, excluding each account name. Initialization refuses to overwrite `.local/workspace.db`. If account setup was interrupted after seeding, retry with `.\scripts\dashboard.ps1 -Service api -Bootstrap`. On subsequent starts run `.\scripts\dashboard.ps1 -Service api`. Each start generates an ephemeral signing secret. Sessions with valid refresh credentials can rotate after restart.
+The optional -TicketHistory switch adds 54 reproducible synthetic tickets for another customer in the same tenant. Repeating it skips existing fixture references. It never inserts approval decisions, financial effects or usage metrics. Set four different private passphrases at the prompts. Use at least 15 characters and eight distinct characters, excluding each account name. Initialization refuses to overwrite `.local/workspace.db`. If account setup was interrupted after seeding, retry with `.\scripts\dashboard.ps1 -Service api -Bootstrap`. On subsequent starts run `.\scripts\dashboard.ps1 -Service api`. Sessions with valid refresh credentials can rotate after restart.
+
+For an existing workspace from an earlier phase, stop the API, back up the workspace and run the following commands before restarting. The launcher persists its local signing key across starts. Keep it private.
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\lalit\Desktop\Data Science\ResolveAI'
+if (!(Test-Path -LiteralPath .local/workspace.db)) { throw 'Use first-time initialization instead.' }
+$env:PYTHON_DOTENV_DISABLED='1'
+$env:RESOLVE_DATABASE_URL='sqlite:///.local/workspace.db'
+.\.venv\Scripts\python.exe -m alembic upgrade head
+if ($LASTEXITCODE) { throw 'Migration failed' }
+.\scripts\dashboard.ps1 -Service api
+```
 
 ## Second terminal
 

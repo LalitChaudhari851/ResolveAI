@@ -55,3 +55,11 @@ This launcher uses a new synthetic .local/workspace.db and leaves the earlier da
 Enter the demo email and paste the code into the app. Set your password at verification. Codes expire in 20 minutes and are replaced on reissue. Only the local CLI can derive codes from the private signing key. Use synthetic addresses. The mailbox simulates delivery and provides no proof of real mailbox ownership.
 
 Managers and administrators manage workspace articles in Knowledge Base. Import UTF-8 text or Markdown. Each edit saves a draft, keeping the last published version visible until publication or archive. The reader displays plain text. These articles never alter financial policy or enter prompts automatically.
+
+## Workspace updates
+
+Upgrade the workspace schema to head before using the new dashboard. Notification history is the latest 50 visible approval transitions and ticket escalations. The bell polls every 30 seconds and on open. Following a link marks that update read for the current membership. No ticket or decision text is included. Expiry appears when the existing expiry operation processes the request.
+
+Customers can use the pencil in a conversation to rename or remove it from history. Removal preserves operational records, receipts and outstanding reviews. In-flight turns must finish first.
+
+The dashboard posts the same request ID and body to /chat/stream as /chat. Newline-delimited JSON reports real stages while the workflow runs. Only the verified final reply is split into text deltas. A result frame completes the turn. After headers, failures use a terminal error frame with status. Retry retains the request ID.

@@ -1,3 +1,4 @@
+import Notifications from "./ui/Notifications";
 import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
 import {
   Navigate,
@@ -335,6 +336,7 @@ function Shell({ user }: { user: User }) {
             <span>Search workspace</span>
             <kbd>Ctrl K</kbd>
           </button>
+          {user.role !== "administrator" && <Notifications />}
           <Theme />
           <button
             aria-label="Account menu"

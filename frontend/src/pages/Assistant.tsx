@@ -13,13 +13,14 @@ import {
   Package,
   PanelRight,
   Plus,
+  Pencil,
   Search,
   Undo2,
   X,
 } from "lucide-react";
-import { api, D, params, randomId, refresh, useData } from "../api";
+import { api, cache, D, params, randomId, refresh, useData } from "../api";
 import type { Message, Thread } from "../types";
-import { Badge, Data, Empty, time, toast } from "../ui/common";
+import { Badge, Modal, Data, Empty, time, toast } from "../ui/common";
 const topics = [
   "Where is my order 1001?",
   "Can I return order 1001?",
@@ -126,12 +127,62 @@ export default function Assistant() {
   const last = messages.data?.filter((m) => m.role === "assistant").at(-1);
   const box = useRef<HTMLDivElement>(null),
     input = useRef<HTMLTextAreaElement>(null);
+  const [progress, status] = useState("");
+  const [partial, stream] = useState("");
+  const [editing, edit] = useState(false);
+  const [title, rename] = useState("");
+  const manage = useMutation({
+    mutationFn: (remove: boolean) =>
+      api(
+        D + "/threads/" + encodeURIComponent(sid),
+        remove ? undefined : { title },
+        remove ? "DELETE" : "PATCH",
+      ),
+    onSuccess: (_, remove) => {
+      edit(false);
+      if (remove) {
+        choose();
+        cache.removeQueries({
+          predicate: (q) => String(q.queryKey[0]).startsWith(D + "/threads/"),
+        });
+      }
+      filter("");
+      page(0);
+      void refresh();
+      toast(remove ? "Conversation removed" : "Conversation renamed");
+    },
+  });
   const turn = useMutation({
+    onMutate: () => {
+      stream("");
+      status("Starting…");
+    },
     mutationFn: (body: {
       message: string;
       request_id: string;
       session_id?: string;
-    }) => api<{ session_id: string }>("/chat", body),
+    }) =>
+      api<{ session_id: string }>(
+        "/chat/stream",
+        body,
+        "POST",
+        undefined,
+        undefined,
+        (frame) => {
+          if (frame.stage)
+            status(
+              (
+                {
+                  accepted: "Request received…",
+                  supervisor: "Planning next steps…",
+                  dispatch: "Checking records…",
+                  review: "Checking the response…",
+                } as Record<string, string>
+              )[frame.stage] || "Working…",
+            );
+          if (frame.delta) stream((text) => text + frame.delta);
+        },
+      ),
     onSuccess: (r) => {
       set("");
       older(0);
@@ -144,7 +195,7 @@ export default function Assistant() {
   };
   useEffect(() => {
     scroll();
-  }, [last?.id, turn.isPending, sid, more]);
+  }, [last?.id, turn.isPending, sid, more, partial]);
   function choose(id?: string) {
     if (turn.isPending) return;
     turn.reset();
@@ -229,6 +280,70 @@ export default function Assistant() {
             <History />
           </button>
           <h2>AI Assistant</h2>
+          {sid && messages.data && (
+            <button
+              className="icon"
+              aria-label="Manage conversation"
+              disabled={turn.isPending}
+              onClick={() => {
+                manage.reset();
+                rename(threads.data?.find((t) => t.id === sid)?.title || "");
+                edit(true);
+              }}
+            >
+              <Pencil />
+            </button>
+          )}
+          {editing && (
+            <Modal
+              title="Manage conversation"
+              close={() => {
+                if (!manage.isPending) edit(false);
+              }}
+            >
+              <form
+                className="stack"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (title.trim()) manage.mutate(false);
+                }}
+              >
+                <label>
+                  Conversation name
+                  <input
+                    required
+                    maxLength={90}
+                    value={title}
+                    onChange={(e) => rename(e.target.value)}
+                  />
+                </label>
+                <button
+                  className="primary"
+                  disabled={!title.trim() || manage.isPending}
+                >
+                  Save name
+                </button>
+                <p>
+                  Removing this conversation hides it from history. Pending
+                  reviews continue and receipts stay available.
+                </p>
+                <button
+                  className="danger"
+                  type="button"
+                  disabled={manage.isPending}
+                  onClick={() => {
+                    if (
+                      window.confirm("Remove this conversation from history?")
+                    )
+                      manage.mutate(true);
+                  }}
+                >
+                  Remove conversation
+                </button>
+                {manage.isError && <p role="alert">{manage.error.message}</p>}
+              </form>
+            </Modal>
+          )}
           <button
             title="Execution details"
             className="icon"
@@ -285,7 +400,7 @@ export default function Assistant() {
               </article>
               <p role="status" className="row muted">
                 <Clock3 />
-                Waiting for ResolveAI…
+                {partial || progress}
               </p>
             </>
           )}
@@ -352,7 +467,11 @@ export default function Assistant() {
       <div className="chatRight stack">
         <div className="between">
           <h2>Execution details</h2>
-          <button className="icon" onClick={() => toggle("")}>
+          <button
+            className="icon"
+            aria-label="Close details"
+            onClick={() => toggle("")}
+          >
             <X />
           </button>
         </div>

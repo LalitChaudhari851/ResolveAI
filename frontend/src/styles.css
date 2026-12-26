@@ -1592,3 +1592,52 @@ dialog.wide .inset {
   display: block;
   margin-top: 18px;
 }
+
+.notices {
+  position: relative;
+}
+.notices i {
+  position: absolute;
+  top: 5px;
+  right: 4px;
+  background: #e04a55;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.notice {
+  justify-content: flex-start;
+  text-align: left;
+  padding: 12px;
+  gap: 12px;
+  white-space: normal;
+}
+.notice small {
+  display: block;
+  margin-top: 5px;
+}
+.notice b {
+  margin-left: auto;
+  font-size: 12px;
+}
+header strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chatHead h2 {
+  margin-right: auto;
+}
+.messages [role="status"] {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .chatHead {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .chatHead h2 {
+    font-size: 15px;
+  }
+}

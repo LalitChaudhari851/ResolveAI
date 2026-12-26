@@ -28,12 +28,47 @@ export function clearSession() {
   cache.clear();
   window.dispatchEvent(new Event("signed-out"));
 }
+type Frame = { stage?: string; delta?: string };
+type Progress = (frame: Frame) => void;
+
+async function streamed<T>(
+  res: Response,
+  version: number,
+  onFrame?: Progress,
+): Promise<T> {
+  const reader = res.body?.pipeThrough(new TextDecoderStream()).getReader();
+  if (!reader) throw new Error("No response stream");
+  let buffer = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (version !== generation) throw new Error("Session changed");
+      if (done) break;
+      buffer += value;
+      let pos: number;
+      while ((pos = buffer.indexOf("\n")) >= 0) {
+        const frame = JSON.parse(buffer.slice(0, pos));
+        buffer = buffer.slice(pos + 1);
+        if (frame.error) throw new HttpError(frame.error, frame.status);
+        if (frame.result) return frame.result as T;
+        onFrame?.(frame);
+      }
+    }
+    throw new Error(
+      "Response interrupted. Retry to recover the original request.",
+    );
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 async function send<T>(
   url: string,
   body?: unknown,
   method = "GET",
   signal?: AbortSignal,
   key?: string,
+  onFrame?: Progress,
 ): Promise<T> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -42,7 +77,7 @@ async function send<T>(
   if (key) headers["Idempotency-Key"] = key;
   if (url.startsWith("/v1/browser/"))
     headers["X-Resolve-Tab"] = sessionStorage.getItem(slot) || "";
-  const end = AbortSignal.timeout(url === "/chat" ? 180000 : 40000);
+  const end = AbortSignal.timeout(url.startsWith("/chat") ? 180000 : 40000);
   const version = generation;
   let res: Response;
   try {
@@ -58,6 +93,11 @@ async function send<T>(
     if (err instanceof DOMException && err.name === "AbortError") throw err;
     throw new HttpError("Unable to reach the ResolveAI server.", 0);
   }
+  if (
+    res.ok &&
+    res.headers.get("content-type")?.startsWith("application/x-ndjson")
+  )
+    return streamed<T>(res, version, onFrame);
   const result =
     res.ok && res.headers.get("content-type")?.startsWith("image/jpeg")
       ? await res.blob()
@@ -92,10 +132,11 @@ export async function api<T>(
   method = body === undefined ? "GET" : "POST",
   signal?: AbortSignal,
   key?: string,
+  onFrame?: Progress,
 ): Promise<T> {
   const before = access;
   try {
-    return await send<T>(url, body, method, signal, key);
+    return await send<T>(url, body, method, signal, key, onFrame);
   } catch (e) {
     if (
       !(e instanceof HttpError) ||
@@ -104,7 +145,7 @@ export async function api<T>(
     )
       throw e;
     if (before === access) await renew();
-    return send<T>(url, body, method, signal, key);
+    return send<T>(url, body, method, signal, key, onFrame);
   }
 }
 export async function restore() {

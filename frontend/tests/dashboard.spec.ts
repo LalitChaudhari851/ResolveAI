@@ -162,6 +162,12 @@ test("authenticated support and settlement across isolated sessions", async ({
   await inspect(c, "receipt");
   // Customer verifies public reply is visible, internal note & staff controls are hidden, and replying reopens ticket
   await c.keyboard.press("Escape");
+  await c.getByRole("button", { name: /Notifications/ }).click();
+  const notices = c.getByRole("dialog", { name: "Notifications" });
+  await expect(notices.getByText(/Refund approved/)).toBeVisible();
+  await expect(notices.getByText(/Ticket escalated/).first()).toBeVisible();
+  await expect(notices.getByText(internalText)).toHaveCount(0);
+  await c.keyboard.press("Escape");
   await go(c, "Support Inbox");
   await c.getByLabel("Search tickets").fill("1004");
   await c.locator(".ticketList .case").first().click();
@@ -338,13 +344,11 @@ test("local signup prompt and scoped workspace publishing", async ({
     }
     await manager.getByText("New article", { exact: true }).click();
     await manager.getByLabel("Article title").fill("Store opening hours");
-    await manager
-      .getByLabel("Upload text or Markdown")
-      .setInputFiles({
-        name: "hours.txt",
-        mimeType: "text/plain",
-        buffer: Buffer.from("We open at nine."),
-      });
+    await manager.getByLabel("Upload text or Markdown").setInputFiles({
+      name: "hours.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("We open at nine."),
+    });
     await expect(manager.getByLabel("Article content")).toHaveValue(
       "We open at nine.",
     );
@@ -362,4 +366,52 @@ test("local signup prompt and scoped workspace publishing", async ({
     await member.context().close();
     await manager.context().close();
   }
+});
+
+test("mobile streamed chat, soft delete and restricted notifications", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByLabel("Work email").fill("customer@resolve.test");
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill(process.env.QA_CUSTOMER!);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByLabel("Account menu")).toBeVisible();
+  await page.goto("/assistant");
+  const box = page.getByLabel("Message", { exact: true });
+  await box.fill("Where is order 1001?");
+  const response = page.waitForResponse((r) =>
+    r.url().endsWith("/chat/stream"),
+  );
+  await box.press("Enter");
+  expect((await response).headers()["content-type"]).toContain(
+    "application/x-ndjson",
+  );
+  await expect(page.locator(".bot").last()).toContainText("delivered");
+  const manage = page.getByLabel("Manage conversation", { exact: true });
+  await manage.click();
+  await page.getByLabel("Conversation name").fill("Shipment check");
+  await page.getByText("Save name").click();
+  await expect(page.getByText("Conversation renamed")).toBeVisible();
+  for (const width of [390, 768]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.getByRole("button", { name: /Notifications/ }).click();
+    await expect(
+      page.getByRole("dialog", { name: "Notifications" }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.keyboard.press("Escape");
+  }
+  await manage.click();
+  page.once("dialog", (d) => d.accept());
+  await page.getByText("Remove conversation").click();
+  await expect(page.getByText("Conversation removed")).toBeVisible();
+  await page.getByLabel("Conversation history").click();
+  await expect(page.getByText("Shipment check")).toHaveCount(0);
 });

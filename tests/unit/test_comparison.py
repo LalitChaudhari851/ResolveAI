@@ -73,6 +73,7 @@ def test_protected_splits_and_pressure_pause(tmp_path, monkeypatch):
         live.execute(live.parser().parse_args(["--split", "test"]))
     import tempfile
 
+    (live.ROOT / ".local").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=live.ROOT / ".local") as name:
         monkeypatch.setattr(live, "free_mib", lambda: 5)
         monkeypatch.setattr(live, "local_model", lambda cfg: {"digest": "local"})

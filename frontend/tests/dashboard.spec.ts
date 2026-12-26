@@ -390,6 +390,11 @@ test("mobile streamed chat, soft delete and restricted notifications", async ({
     "application/x-ndjson",
   );
   await expect(page.locator(".bot").last()).toContainText("delivered");
+  await box.fill("Can I still cancel that one?");
+  await box.press("Enter");
+  await expect(page.locator(".bot").last()).toContainText(
+    "No cancellation was performed",
+  );
   const manage = page.getByLabel("Manage conversation", { exact: true });
   await manage.click();
   await page.getByLabel("Conversation name").fill("Shipment check");

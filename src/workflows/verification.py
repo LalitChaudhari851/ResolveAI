@@ -10,9 +10,10 @@ def cancellation_eligible(status):
 def statement(r):
     d = r.data
     t = r.task.tool
+    if r.status == "failed" and r.category == "timeout":
+        return "The service is unavailable. I could not complete the check before it timed out."
     if r.status == "failed" and r.category in {
         "unavailable",
-        "timeout",
         "invalid_response",
         "discovery_failed",
         "discovery_mismatch",

@@ -5,8 +5,8 @@ from decimal import Decimal
 
 from pydantic import Field
 
-from src.workflows import prompts
-from src.workflows.planner import ASK, DUP, ID, rules
+from src.workflows import evidence, prompts
+from src.workflows.planner import ASK, ID, rules
 from src.workflows.types import AGENTS, GLOBAL, TOPICS, WRITES, Plan, Strict, Task
 
 REFUND = re.compile(
@@ -84,6 +84,12 @@ def choices(text, scoped):
 
     if has(r"\b(?:human|representative|supervisor|support agent|escalat\w*)\b"):
         return ("escalate",)
+    if evidence.LOSS.search(text):
+        return ("investigate",)
+    if evidence.disputed(text):
+        return ("reconcile",)
+    if not scoped and evidence.CONTACT.search(text):
+        return ("policy:contact",)
     if not scoped and has(
         r"\b(?:history|purchases|recent orders|past orders|my orders|previous orders)\b"
     ):
@@ -91,7 +97,7 @@ def choices(text, scoped):
     if not scoped and has(
         r"\b(?:policy|policies|terms|rules|how many days|how long|shipping|expedited|import|customs|international|contact|email|support hours|where will|how do i)\b"
     ):
-        if has(r"import|customs|international|overseas|duty"):
+        if evidence.IMPORT.search(text):
             return ("policy:unknown",)
         for word, pattern in (
             ("return", r"return|send .{0,35}back"),
@@ -106,27 +112,23 @@ def choices(text, scoped):
     if has(r"refund|reimburs|money back|claim"):
         if has(r"credit|statement|bank"):
             return ("transactions", "refund_status")
-        if has(r"claim|status|where|already|pending|approved|rejected|processed"):
+        if evidence.PRIOR.search(text):
             return ("refund_status",)
         if has(r"eligib|allowed|can |could |able to|may i|qualif|refundable|money back"):
             return ("eligibility",)
         return ("eligibility", "refund_status", "return")
     if has(r"\b(?:swap|exchange|replac\w*)\b"):
         return ("replacement", "return", "details") if "swap" in text else ("replacement",)
-    if has(r"\breturn\w*\b|send .{0,45}back"):
-        return ("return", "replacement", "eligibility") if "return" not in text else ("return",)
+    if has(r"\breturn\w*\b") or evidence.SEND_BACK.search(text):
+        return ("return",)
     if has(r"\bcancel\w*"):
         return ("cancel",)
-    if DUP.search(text) or has(r"dispute|deduct|took money|charg\w* .*fail|fail\w* .*pay"):
+    if has(r"dispute|deduct|took money|charg\w* .*fail|fail\w* .*pay"):
         return ("reconcile",)
     if has(r"\b(?:payment|paid|charged|pay|card|transaction|debit(?:ed)?|billing)\b"):
         if has(r"failed|declined|investigat|twice|unexpected|incorrect"):
             return ("reconcile",)
         return ("payment",)
-    if has(
-        r"\b(?:never|not|haven't|didn't) (?:received?|arrived?|delivered|got)|missing (?:parcel|delivery|package)"
-    ):
-        return ("investigate",)
     if has(r"track|transit|shipment|\beta\b"):
         return ("track",)
     if has(r"damag|broken|defect"):
@@ -136,14 +138,15 @@ def choices(text, scoped):
     if has(r"details|inside|invoice|price|cost|what.{0,15}(?:buy|in\b)|item|contents"):
         return ("details",)
     if has(r"\breach\w*"):
-        return ("status", "track")
+        return ("status",)
     if has(r"\b(?:where|delivered|state|status|shipped|dispatch\w*|arrived|reach\w*)\b"):
         return ("status",)
     if scoped and has(r"bill|receipt|purchase"):
         return ("details", "payment", "status")
+    ordinary = tuple(tool for tool in READS if tool not in {"investigate", "reconcile"})
     if scoped:
-        return (*READS, "clarify")
-    return (*READS, "history", *OTHER)
+        return (*ordinary, "clarify")
+    return (*ordinary, "history", *OTHER)
 
 
 def segments(text, state):
@@ -170,6 +173,10 @@ def segments(text, state):
         prior = next((m["content"] for m in reversed(state["history"]) if m["role"] == "user"), "")
         if re.fullmatch(r"(?:check )?(?:order )?#?[1-9]\d{3,8}[.!?]?", prior, re.I):
             ref = int(ID.search(prior)[0])
+    if evidence.IMPORT.search(text) and not ids and re.search(r"ship|deliver", text):
+        return [(text, None, ("policy:unknown",))]
+    if len(ids) <= 1 and evidence.disputed(text) and not evidence.LOCATION.search(text):
+        return [(text, ref, ("reconcile",))]
     parts = re.split(r"\s+(?:and\s+(?:then\s+)?|also\s+|then\s+)|[,;]\s*(?:also\s+)?", text)
     slots = []
     for part in parts:
@@ -217,6 +224,8 @@ def decide(run, state, provider):
         text,
     ):
         return finish(Plan(tasks=[Task(tool="escalate")]), "SAFE_ESCALATION", "unsafe_instruction")
+    if evidence.service_request(text):
+        return finish(Plan(tasks=[Task(tool="escalate")]), "SAFE_ESCALATION", "unsupported_request")
     if command := financial(run, state, text):
         if command.question:
             return ask("incomplete_command", command.question)
@@ -254,17 +263,8 @@ def decide(run, state, provider):
             selections[key] = opts[0]
         else:
             candidates = list(opts)
-            if not hybrid and len(opts) == 1:
-                op = opts[0]
-                for group in (
-                    POLICIES,
-                    ("eligibility", "refund_status", "return", "replacement", "transactions"),
-                    ("payment", "reconcile", "transactions"),
-                    ("status", "details", "track", "investigate", "cancel", "history"),
-                ):
-                    if op in group:
-                        candidates = [k for k in group if not (oid and k == "history")]
-                        break
+            # Supervision may clarify but cannot widen positive evidence into
+            # unrelated operations or authorize an unwarranted investigation.
             if len(candidates) > 12 and not oid:
                 candidates = [
                     "outside",

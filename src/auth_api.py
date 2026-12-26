@@ -95,6 +95,7 @@ class NewAccount(Input):
 
 
 class Edit(Input):
+    email: str | None = Field(default=None, min_length=3, max_length=254)
     role: Literal["support", "manager"] | None = None
     membership_active: bool | None = None
 
@@ -280,10 +281,18 @@ def target(s, actor, user_id, permission):
 
 @admin.patch("/users/{user_id}", response_model=Account)
 def edit(user_id: str, body: Edit, actor: Admin, db: Database):
-    if body.role is None and body.membership_active is None:
+    if body.role is None and body.membership_active is None and body.email is None:
         raise InvalidRequestError()
     with transaction(db, write=True) as s:
         u, m = target(s, actor, user_id, "roles")
+        if body.email is not None:
+            single_tenant(s, u.id)
+            email = sec.normalize(body.email)
+            if s.scalar(select(User.id).where(User.email == email, User.id != u.id)):
+                raise InvalidRequestError("Email unavailable.")
+            u.email = email
+            u.credentials_changed = now()
+            sec.audit(s, "account.edited", actor.tenant_id, actor.user_id, "user", u.id)
         if body.role:
             if m.customer_id:
                 raise Forbidden()
@@ -361,3 +370,24 @@ def events(actor: Admin, db: Database, offset: Offset = 0, limit: Limit = 25):
                 .limit(limit)
             )
         )
+
+
+class ResetPassword(Input):
+    new_password: Password
+
+
+def single_tenant(s, user_id):
+    if s.scalar(select(func.count()).select_from(Membership).filter_by(user_id=user_id)) != 1:
+        raise Forbidden()
+
+
+@admin.post("/users/{user_id}/reset-password")
+def reset(user_id: str, body: ResetPassword, actor: Admin, db: Database):
+    with transaction(db, write=True) as s:
+        u, _ = target(s, actor, user_id, "users")
+        single_tenant(s, user_id)
+        u.password_hash = sec.password_hash(body.new_password.get_secret_value(), u.email)
+        u.credentials_changed = now()
+        sec.revoke(s, u.id)
+        sec.audit(s, "password.reset", actor.tenant_id, actor.user_id, "user", u.id)
+        return {"changed": True}

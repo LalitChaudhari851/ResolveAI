@@ -1,5 +1,38 @@
 # Remaining failures and label review
 
+## Follow-up on the Phase 4 quality branch
+
+The earlier comparisons below remain historical. Commit `2a09638` narrows supervised v3 choices to the reads supported by each clause and preserves clarification as a safe alternative. The planner separates location from reported loss, prior claims from eligibility and failed debits from ordinary payment reads. It retains separate order questions when reconciliation is needed. A cancellation question performs an eligibility read only. Selected external service requests now go to human triage. Unrelated creative requests still receive a scope refusal.
+
+The development and validation replay used the original 50 labels, including fault injection. All 50 passed offline in multi-agent mode after fixes. The historical 45-scenario suite passed in single and multi mode. These are regression checks. They do not establish generalization or reproduce the original live comparison.
+
+### Independent evaluation
+
+Frozen inputs, expectations and scoring are in [quality_holdout.json](../eval/quality_holdout.json) and [quality.py](../eval/quality.py). No tuning followed scoring. Each case uses a fresh synthetic SQLite store and a server-side customer session, direct tools, local FAQ evidence and the multi-agent workflow. Scoring requires the expected tool sequence and references on every turn, expected outcome, final answer fact fragments, financial checks and no false receipt claim. Latency is per case, including follow-up turns and final state checks, excluding database setup. P95 uses nearest rank and therefore equals the maximum for this small sample.
+
+| Planner | Passed | Accuracy | Median | P95 |
+|---|---:|---:|---:|---:|
+| Offline | 12/16 | 75.00% | 93.76 ms | 213.93 ms |
+| Supervised v3 with local Ollama llama3.2:latest | 13/16 | 81.25% | 694.28 ms | 33,759 ms |
+
+All 16 live cases recorded model activity. Both runs misread **credit** as eligibility and **unreceived** as an ordinary status question. The latter missed the investigation and handoff. Offline also chose tracking for the first **change** turn and escalated the purchase question in **pair**, leaving the payment follow-up without its reference. The live model requested clarification in **transfer** instead of handing off to a human. No financial check failed. These are provisional, small-sample results with no claim about production performance.
+
+TrustRAG is **not verified**. The sibling source was present, but the dedicated loopback readiness endpoint on port 8112 was unavailable and an isolated service key was not configured. The sibling service can contact hosted providers on startup. No sibling environment, storage or credentials were changed. The holdout used local FAQ content.
+
+### Reproduce from the ResolveAI root
+
+```powershell
+$env:PYTHON_DOTENV_DISABLED='1'
+.\.venv\Scripts\python.exe -m eval.workflows --out .local/quality-legacy
+.\.venv\Scripts\python.exe -m eval.quality --diagnostics
+.\.venv\Scripts\python.exe -m eval.quality
+.\.venv\Scripts\python.exe -m eval.quality --live ollama --port 11439 --model llama3.2:latest
+```
+
+The final command requires an existing private listener and installed model as described in [model configuration](MODEL_CONFIGURATION.md). The other commands run offline.
+
+## Historical results
+
 Both execution modes agreed on every v3 and hybrid business result. The provisional labels were left intact. No reserved test input informed the design or the findings below. The [archived failure review](FAILURE_ANALYSIS.md) covers the v2 control.
 
 ## Hybrid

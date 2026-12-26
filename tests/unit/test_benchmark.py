@@ -135,6 +135,7 @@ def test_metrics_count_failures_missing_usage_and_extra_actions(tmp_path):
 
 
 def test_deterministic_exports_and_resume_do_not_repeat_work(monkeypatch):
+    (live.ROOT / ".local").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=live.ROOT / ".local") as name, monkeypatch.context() as m:
         directory = Path(name)
         args = live.parser().parse_args(["--output", name, "--limit", "1", "--mode", "single"])

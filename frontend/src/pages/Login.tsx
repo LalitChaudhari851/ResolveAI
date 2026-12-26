@@ -12,9 +12,22 @@ import {
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { login } from "../api";
+import { HttpError, login } from "../api";
 import type { User } from "../types";
+import { LocalAccount } from "./LocalAccount";
 import { Brand } from "../ui/common";
+function loginErrorMessage(err: unknown): string {
+  if (err instanceof HttpError) {
+    if (err.status === 401) return "Invalid email, password, or workspace ID.";
+    if (err.status === 403)
+      return "Sign-in is blocked from this origin. Open the configured dashboard URL (http://127.0.0.1:5173/).";
+    if (err.status === 429)
+      return "Too many sign-in attempts. Please wait a few minutes and try again.";
+    if (err.status === 0 || err.status >= 500)
+      return "Unable to reach the ResolveAI server. Check that the backend API is running and try again.";
+  }
+  return "Sign-in failed. Check your details and workspace or try again later.";
+}
 const schema = z.object({
   email: z.email(),
   password: z.string().min(1).max(128),
@@ -34,7 +47,7 @@ export default function Login({
     defaultValues: { tenant_id: 1 },
   });
   const [show, setShow] = useState(false),
-    [error, setError] = useState(false);
+    [error, setError] = useState("");
   return (
     <main className="login">
       <div className="signin">
@@ -42,11 +55,11 @@ export default function Login({
         <form
           className="stack"
           onSubmit={handleSubmit(async (values) => {
-            setError(false);
+            setError("");
             try {
               signedIn(await login(values));
-            } catch {
-              setError(true);
+            } catch (err) {
+              setError(loginErrorMessage(err));
             }
           })}
         >
@@ -101,8 +114,7 @@ export default function Login({
           </label>
           {error && (
             <div role="alert" className="error">
-              Sign-in failed. Check your details and workspace or try again
-              later.
+              {error}
             </div>
           )}
           <button className="primary" disabled={isSubmitting}>
@@ -110,6 +122,7 @@ export default function Login({
             <ArrowRight />
           </button>
         </form>
+        <LocalAccount />
         <span className="muted row">
           <ShieldCheck />
           Local workspace · Synthetic data

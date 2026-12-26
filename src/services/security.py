@@ -38,9 +38,9 @@ ROLES = {
         "cases tickets.read tickets.manage reviews.read refund.standard refund.reject".split()
     ),
     "manager": frozenset(
-        "cases tickets.read tickets.manage reviews.read refund.standard refund.high refund.reject operations.audit metrics".split()
+        "cases tickets.read tickets.manage reviews.read refund.standard refund.high refund.reject operations.audit metrics knowledge.manage".split()
     ),
-    "administrator": frozenset("users memberships roles sessions.revoke security.audit".split()),
+    "administrator": frozenset("users memberships roles sessions.revoke security.audit knowledge.manage".split()),
 }
 TOOLS = {
     **dict.fromkeys(["status", "track", "details", "history", "investigate", "cancel"], "orders"),

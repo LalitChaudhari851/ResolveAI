@@ -7,7 +7,7 @@ from pathlib import Path
 
 from sqlalchemy import select
 
-from src.core.config import ROOT
+from src.core.config import ROOT, default_sla_due
 from src.database.engine import transaction
 from src.database.models import Customer, SupportTicket, now
 
@@ -39,14 +39,17 @@ def populate(engine):
             if session.scalar(select(SupportTicket.ticket_id).filter_by(workflow_ref=ref)):
                 continue
             at = now() - timedelta(days=rng.randint(1, 28), minutes=rng.randint(0, 1000))
+            status = "open" if i % 7 == 0 else "closed"
+            priority = "urgent" if i % 19 == 0 else ("high" if i % 5 == 0 else "normal")
             session.add(
                 SupportTicket(
                     tenant_id=1,
                     customer_id=2,
                     workflow_ref=ref,
                     subject=rng.choice(topics),
-                    status="open" if i % 7 == 0 else "closed",
-                    details={"priority": "high" if i % 5 == 0 else "normal"},
+                    status=status,
+                    priority=priority,
+                    sla_due_at=default_sla_due(priority, at) if status == "open" else None,
                     created_at=at,
                     updated_at=at,
                 )

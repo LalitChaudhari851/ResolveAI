@@ -19,6 +19,7 @@ from src.services.security import check_tool
 from src.workflows import specialists
 from src.workflows.checkpoint import ScopedSaver
 from src.workflows.planner import rules, supervise
+from src.workflows.progress import stage
 from src.workflows.types import WRITES, Plan, Result, State, Task
 from src.workflows.verification import verify
 
@@ -53,6 +54,7 @@ class Runner:
             self.policies.close()
 
     def supervisor(self, s: State):
+        stage.get()("supervisor")
         plan = None
         if self.extended and self.run.principal.user_id:
             from src.knowledge.planning import plan_policy
@@ -85,6 +87,7 @@ class Runner:
         )
 
     def dispatch(self, s: State):
+        stage.get()("dispatch")
         if s["status"] != "executing":
             raise ValueError("invalid transition")
         if s["question"] or not s["pending"]:
@@ -221,6 +224,7 @@ class Runner:
         return {"pending": [i for i in s["pending"] if i not in done]}
 
     def review(self, s: State):
+        stage.get()("review")
         if s["model"].get("route") == "OUT_OF_SCOPE":
             return dict(
                 reply="I can only help with store orders, payments, returns and store policies.",

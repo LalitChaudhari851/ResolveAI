@@ -56,7 +56,7 @@ def transaction(engine: Engine, *, write: bool = False):
 
 def check_database(engine: Engine):
     with transaction(engine) as db:
-        if db.scalar(text("SELECT version_num FROM alembic_version")) != "0004":
+        if db.scalar(text("SELECT version_num FROM alembic_version")) != "0008":
             raise DatabaseOperationError()
         db.execute(text("SELECT 1 FROM payments WHERE 1=0"))
         db.execute(text("SELECT 1 FROM workflows WHERE 1=0"))
@@ -64,3 +64,4 @@ def check_database(engine: Engine):
         db.execute(text("SELECT 1 FROM approval_requests WHERE 1=0"))
         db.execute(text("SELECT 1 FROM tenant_memberships WHERE 1=0"))
         db.execute(text("SELECT 1 FROM user_sessions WHERE 1=0"))
+        db.execute(text("SELECT 1 FROM ticket_messages WHERE 1=0"))

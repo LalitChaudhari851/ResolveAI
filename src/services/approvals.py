@@ -133,7 +133,7 @@ def suspicious(db, repo, oid, reason):
     if any(r.status == "rejected" for r in repo.refunds(oid)):
         return True
     tickets = db.scalars(select(SupportTicket).filter_by(**repo.owner, order_id=oid, status="open"))
-    return any((t.details or {}).get("priority") == "high" for t in tickets)
+    return any(t.priority in {"high", "urgent"} for t in tickets)
 
 
 def cumulative(db, policy, payment, amount, exclude=None):

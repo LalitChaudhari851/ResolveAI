@@ -10,13 +10,14 @@ class BodyLimit:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
+        limit = 2_850_000 if scope["path"] == "/v1/tickets" and scope["method"] == "POST" else 65536
         body = bytearray()
         while True:
             msg = await receive()
             if msg["type"] == "http.disconnect":
                 return
             chunk = msg.get("body", b"")
-            if len(body) + len(chunk) > 65536:
+            if len(body) + len(chunk) > limit:
                 return await JSONResponse(
                     {"error": {"category": "TooLarge", "message": "Request too large."}}, 413
                 )(scope, receive, send)

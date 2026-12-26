@@ -3,6 +3,7 @@
 import re
 
 from src.knowledge.service import topics
+from src.workflows import evidence
 from src.workflows.planner import ASK, ID, item_reference
 from src.workflows.types import Plan, Task
 
@@ -19,6 +20,10 @@ def plan_policy(run, state):
         r"^(?:please )?(?:(?:start|request|issue|submit) )?(?:a |my )?(?:full |partial )?refund\b",
         text,
     ):
+        return None
+    if evidence.disputed(text) or evidence.service_request(text) or evidence.LOSS.search(text):
+        return None
+    if re.search(r"\bclaims?\b|refund status", text) and "policy" not in text:
         return None
     selected = topics(text)
     if not selected:
@@ -59,11 +64,15 @@ def plan_policy(run, state):
             oid = state["last_order"]
     tasks = []
     if specific or ids:
-        if re.search(r"\b(?:where|track|status)\b", text):
+        if re.search(r"\b(?:where|track|status|state)\b", text):
             tasks.append(Task(tool="status", order_id=oid))
         if "damage" in selected and not tasks and not inquiry:
             tasks.append(Task(tool="details", order_id=oid))
-        if "return" in selected and (ids or not inquiry or "damage" in selected):
+        if "return" in selected and (
+            not inquiry
+            or "damage" in selected
+            or (ids and not re.search(r"\b(?:policy|rules|terms)\b", text))
+        ):
             tasks.append(Task(tool="return", order_id=oid))
             selected.remove("return")
         elif "refund" in selected and (ids or "damage" in selected):

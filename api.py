@@ -1,5 +1,7 @@
 """Local synthetic support API. All identity is server-selected."""
 
+import asyncio
+import json
 import logging
 import os
 import time
@@ -9,12 +11,21 @@ from uuid import UUID, uuid4
 
 from fastapi import Depends, FastAPI, Header, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Engine
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from src import auth_api, browser_api, dashboard_api
+from src import (
+    article_api,
+    auth_api,
+    browser_api,
+    customer_api,
+    dashboard_api,
+    experience_api,
+    local_accounts,
+)
 from src.approval_api import router
 from src.core.config import Identity
 from src.core.exceptions import BusinessError, InvalidRequestError
@@ -27,6 +38,7 @@ from src.orchestrator import run_orchestrator
 from src.schemas.refund import RefundRequest
 from src.services import security
 from src.services.chat import safe_text
+from src.workflows.progress import stage
 from src.workflows.runtime import recover, request_review, turn
 from src.workflows.storage import by_request, conversation, inspect_run
 
@@ -65,6 +77,10 @@ app.include_router(auth_api.admin)
 app.include_router(ops)
 app.include_router(browser_api.router)
 app.include_router(dashboard_api.router)
+app.include_router(customer_api.router)
+app.include_router(local_accounts.router)
+app.include_router(article_api.router)
+app.include_router(experience_api.router)
 app.add_middleware(BodyLimit)
 app.add_middleware(
     TrustedHostMiddleware,
@@ -262,6 +278,60 @@ def chat(req: ChatRequest, identity: Principal, db: Database):
     ):
         raise InvalidRequestError()
     return turn(db, identity, req.message, req.session_id, req.request_id, invoke=run_orchestrator)
+
+
+@app.post(
+    "/chat/stream",
+    response_class=StreamingResponse,
+    responses={200: {"content": {"application/x-ndjson": {}}}},
+)
+async def chat_stream(req: ChatRequest, identity: Principal, db: Database):
+    """Stream real workflow stages and verified reply fragments, then the canonical result."""
+
+    async def frames():
+        queue = asyncio.Queue()
+        loop = asyncio.get_running_loop()
+
+        def execute():
+            token = stage.set(lambda label: loop.call_soon_threadsafe(queue.put_nowait, label))
+            try:
+                result = chat(req, identity, db)
+                with transaction(db) as session:
+                    security.check_owner(session, identity, "chat")
+                return ChatResponse.model_validate(result).model_dump(mode="json")
+            finally:
+                stage.reset(token)
+                loop.call_soon_threadsafe(queue.put_nowait, None)
+
+        def frame(**fields):
+            return json.dumps(fields) + "\n"
+
+        yield frame(stage="accepted")
+        task = asyncio.create_task(run_in_threadpool(execute))
+        try:
+            while (label := await queue.get()) is not None:
+                yield frame(stage=label)
+            result = await task
+        except BusinessError as exc:
+            yield frame(error=str(exc), status=exc.status)
+            return
+        except Exception:
+            logger.error("Chat streaming failed")
+            yield frame(error="Reply unavailable. Retry this request.", status=500)
+            return
+        finally:
+            if not task.done():
+                task.cancel()
+        reply = result["reply"]
+        for i in range(0, len(reply), 32):
+            yield frame(delta=reply[i : i + 32])
+        yield frame(result=result)
+
+    return StreamingResponse(
+        frames(),
+        media_type="application/x-ndjson",
+        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+    )
 
 
 @app.get("/v1/conversations/{session_id}")

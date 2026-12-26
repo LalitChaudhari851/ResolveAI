@@ -1,3 +1,4 @@
+import { EditAccount } from "./Requests";
 import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { UserPlus } from "lucide-react";
@@ -127,6 +128,7 @@ function Manage({ u, close }: { u: User; close: () => void }) {
   return (
     <Modal title="Manage account" close={close}>
       <b>{u.email}</b>
+      {u.role !== "administrator" && <EditAccount user={u} close={close} />}
       <Facts
         values={{
           Workspace: u.tenant_id,

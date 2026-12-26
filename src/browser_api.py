@@ -23,7 +23,7 @@ def browser(request: Request, x_resolve_tab: Annotated[str, Header(pattern=r"^[a
             )
         )
     ):
-        raise Forbidden()
+        raise Forbidden("Sign-in is blocked from this origin. Open the configured dashboard URL.")
     return "resolve_refresh_" + x_resolve_tab
 
 

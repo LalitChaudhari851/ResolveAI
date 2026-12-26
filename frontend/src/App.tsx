@@ -1,3 +1,4 @@
+import Notifications from "./ui/Notifications";
 import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
 import {
   Navigate,
@@ -78,7 +79,7 @@ const pages: Entry[] = [
   ["/payments", "Payments", CreditCard, "c", () => <Orders payments />],
   ["/inbox", "Support Inbox", Archive, "csm", Inbox],
   ["/approvals", "Approvals", CheckCheck, "csm", Approvals],
-  ["/knowledge", "Knowledge Base", BookOpen, "csm", Knowledge],
+  ["/knowledge", "Knowledge Base", BookOpen, "csma", Knowledge],
   ["/activity", "Agent Activity", Activity, "m", ActivityPage],
   ["/analytics", "Analytics", ChartNoAxesCombined, "m", () => <Analytics />],
   ["/users", "Users", Users, "a", () => <Admin />],
@@ -335,6 +336,7 @@ function Shell({ user }: { user: User }) {
             <span>Search workspace</span>
             <kbd>Ctrl K</kbd>
           </button>
+          {user.role !== "administrator" && <Notifications />}
           <Theme />
           <button
             aria-label="Account menu"

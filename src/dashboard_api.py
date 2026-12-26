@@ -12,15 +12,27 @@ from sqlalchemy import String, cast, func, or_, select
 from src.auth_api import Database, Limit, Offset, Principal
 from src.core.exceptions import BusinessError, ResourceNotFoundError
 from src.database.engine import transaction
-from src.database.models import ApprovalDecision, Customer, Message, Order, Payment, now
+from src.database.models import (
+    ApprovalDecision,
+    Customer,
+    Message,
+    Order,
+    Payment,
+    ThreadPreference,
+    TicketMessage,
+    TicketPhoto,
+    User,
+    now,
+)
 from src.database.models import ApprovalRequest as A
 from src.database.models import Conversation as C
 from src.database.models import SupportTicket as T
 from src.database.models import Workflow as W
 from src.database.repositories import Repository
 from src.knowledge.service import authorized
-from src.operations_api import ticket_info
+from src.operations_api import _message_out, _staff_emails, ticket_info
 from src.protocol.registry import REGISTRY, SERVER
+from src.services.approval_policy import Forbidden
 from src.services.chat import safe_text
 from src.services.refund_service import _balance
 from src.services.security import customer_identity, require
@@ -142,6 +154,12 @@ def order(db: Database, actor: Principal, oid: int):
         )
 
 
+def visible_thread(column):
+    return column.not_in(
+        select(ThreadPreference.conversation_id).where(ThreadPreference.deleted_at.is_not(None))
+    )
+
+
 @router.get("/threads")
 def threads(
     db: Database, actor: Principal, search: str = Query("", max_length=80), offset: Offset = 0
@@ -156,7 +174,13 @@ def threads(
             .limit(1)
             .scalar_subquery()
         )
-        stmt = select(C, first).filter_by(**actor.scope())
+        first = func.coalesce(
+            select(ThreadPreference.title)
+            .where(ThreadPreference.conversation_id == C.id)
+            .scalar_subquery(),
+            first,
+        )
+        stmt = select(C, first).filter_by(**actor.scope()).where(visible_thread(C.id))
         if search:
             stmt = stmt.where(first.icontains(search, autoescape=True))
         return [
@@ -188,7 +212,9 @@ def steps(w):
 def thread(db: Database, actor: Principal, sid: str, offset: Offset = 0):
     require(actor, "chat")
     with transaction(db) as s:
-        c = s.scalar(select(C).filter_by(**actor.scope(), session_id=sid))
+        c = s.scalar(
+            select(C).filter_by(**actor.scope(), session_id=sid).where(visible_thread(C.id))
+        )
         if not c:
             raise ResourceNotFoundError()
         stmt = (
@@ -225,16 +251,31 @@ def thread(db: Database, actor: Principal, sid: str, offset: Offset = 0):
 def inbox(
     db: Database,
     actor: Principal,
-    status: Literal["open", "closed", "high", "all"] = "all",
+    status: Literal["open", "closed", "high", "urgent", "overdue", "unassigned", "all"] = "all",
+    assignee: str = Query("", max_length=32),
     search: str = Query("", max_length=80),
     offset: Offset = 0,
 ):
     require(actor, "tickets.read")
+    for_customer = actor.role == "customer"
+    if for_customer and (status == "unassigned" or assignee):
+        raise Forbidden("Staff filter unavailable.")
+    ref = now()
     stmt = select(T).filter_by(**actor.scope())
     if status == "high":
-        stmt = stmt.where(T.details["priority"].as_string() == "high", T.status == "open")
+        stmt = stmt.where(T.priority.in_(("high", "urgent")), T.status == "open")
+    elif status == "urgent":
+        stmt = stmt.where(T.priority == "urgent", T.status == "open")
+    elif status == "overdue":
+        stmt = stmt.where(T.status == "open", T.sla_due_at.is_not(None), T.sla_due_at < ref)
+    elif status == "unassigned":
+        stmt = stmt.where(T.status == "open", T.assignee_id.is_(None))
     elif status != "all":
         stmt = stmt.where(T.status == status)
+    if assignee == "me":
+        stmt = stmt.where(T.assignee_id == actor.user_id)
+    elif assignee:
+        stmt = stmt.where(T.assignee_id == assignee)
     if search:
         stmt = stmt.where(
             or_(
@@ -244,22 +285,50 @@ def inbox(
             )
         )
     with transaction(db) as s:
+        rows = list(
+            s.scalars(
+                stmt.order_by(T.updated_at.desc(), T.ticket_id.desc()).limit(25).offset(offset)
+            )
+        )
+        emails = (
+            {}
+            if for_customer
+            else _staff_emails(s, actor.tenant_id, {t.assignee_id for t in rows if t.assignee_id})
+        )
+        counts_map = {}
+        if rows:
+            msg_stmt = (
+                select(TicketMessage.ticket_id, func.count(TicketMessage.id))
+                .where(
+                    TicketMessage.tenant_id == actor.tenant_id,
+                    TicketMessage.ticket_id.in_([t.ticket_id for t in rows]),
+                )
+                .group_by(TicketMessage.ticket_id)
+            )
+            if for_customer:
+                msg_stmt = msg_stmt.where(TicketMessage.visibility == "public")
+            counts_map = dict(s.execute(msg_stmt).all())
         return [
             dict(
-                **ticket_info(t).model_dump(),
+                **ticket_info(
+                    t,
+                    assignee_email=emails.get(t.assignee_id),
+                    include_staff=not for_customer,
+                    at=ref,
+                ).model_dump(),
                 date=t.created_at,
                 updated=t.updated_at,
                 customer=t.customer_id,
+                message_count=counts_map.get(t.ticket_id, 0),
             )
-            for t in s.scalars(
-                stmt.order_by(T.updated_at.desc(), T.ticket_id.desc()).limit(25).offset(offset)
-            )
+            for t in rows
         ]
 
 
 @router.get("/inbox/{tid}")
 def case(db: Database, actor: Principal, tid: int):
     require(actor, "tickets.read")
+    for_customer = actor.role == "customer"
     with transaction(db) as s:
         t = s.scalar(select(T).filter_by(**actor.scope(), ticket_id=tid))
         if not t:
@@ -272,9 +341,30 @@ def case(db: Database, actor: Principal, tid: int):
                 for m in s.scalars(
                     select(Message)
                     .filter_by(**scope, workflow_id=t.workflow_ref)
+                    .where(visible_thread(Message.conversation_id))
                     .order_by(Message.id)
                 )
             ]
+        reply_stmt = select(TicketMessage).filter_by(**scope, ticket_id=t.ticket_id)
+        if for_customer:
+            reply_stmt = reply_stmt.where(TicketMessage.visibility == "public")
+        reply_rows = list(s.scalars(reply_stmt.order_by(TicketMessage.id)))
+        reply_emails = (
+            {}
+            if for_customer or not reply_rows
+            else dict(
+                s.execute(
+                    select(User.id, User.email).where(
+                        User.id.in_({m.author_id for m in reply_rows})
+                    )
+                ).all()
+            )
+        )
+        assignee_emails = (
+            {}
+            if for_customer or not t.assignee_id
+            else _staff_emails(s, t.tenant_id, {t.assignee_id})
+        )
         payment = (
             s.scalar(select(Payment).filter_by(**scope, order_id=t.order_id))
             if t.order_id
@@ -293,7 +383,21 @@ def case(db: Database, actor: Principal, tid: int):
             else []
         )
         return dict(
+            has_photo=s.scalar(select(TicketPhoto.ticket_id).filter_by(**scope, ticket_id=tid))
+            is not None,
+            kind=(t.details or {}).get("kind", "support"),
+            ticket=ticket_info(
+                t,
+                assignee_email=assignee_emails.get(t.assignee_id),
+                include_staff=not for_customer,
+            ).model_dump(),
             messages=messages,
+            replies=[
+                _message_out(
+                    m, author_email=reply_emails.get(m.author_id), for_customer=for_customer
+                ).model_dump()
+                for m in reply_rows
+            ],
             customer=s.scalar(select(Customer.name).filter_by(**scope)),
             payment=payment.payment_id if payment else None,
             payment_status=payment.status if payment else None,
@@ -396,14 +500,14 @@ def analytics(db: Database, actor: Principal, days: int = Query(30, ge=1, le=365
     times = []
     with transaction(db) as s:
         for at, state, level in s.execute(
-            select(T.created_at, T.status, T.details["priority"].as_string()).where(
+            select(T.created_at, T.status, T.priority).where(
                 T.tenant_id == actor.tenant_id, T.created_at >= start
             )
         ):
             series[at.date().isoformat()]["tickets"] += 1
             totals["tickets"] += 1
             totals["open"] += int(state == "open")
-            priority["High" if level == "high" else "Normal"] += 1
+            priority[level.capitalize() if level in ("urgent", "high") else "Normal"] += 1
         for a, d in s.execute(
             select(A, ApprovalDecision)
             .outerjoin(ApprovalDecision, A.id == ApprovalDecision.approval_id)

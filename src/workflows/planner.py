@@ -7,14 +7,14 @@ from sqlalchemy import select
 
 from src.database.engine import transaction
 from src.database.models import OrderItem
+from src.workflows import evidence
 from src.workflows.providers import plan_reads
 from src.workflows.types import GLOBAL, Plan, Task
 
 ID = re.compile(r"(?<![\d.$])\b[1-9]\d{3,8}\b(?!\.\d)")
 POLICY = re.compile(
-    r"policy|policies|how long|how many|shipping time|international|customer support email|original packaging|business days|support hours"
+    r"policy|policies|how long|how many|shipping time|international|customer support email|original packaging|business days|support hours|shipping speeds|expedited shipping|where will .{0,30}refund|cancellation rules"
 )
-DUP = re.compile(r"twice|duplicate|double.charg|two (debits|charges)|charged twice|paid twice")
 ASK = "Which order number should I use?"
 
 
@@ -38,8 +38,12 @@ def item_reference(run, text):
 
 
 def topic(text):
-    if "international" in text:
+    if evidence.IMPORT.search(text):
         return "unknown"
+    if evidence.CONTACT.search(text):
+        return "contact"
+    if evidence.SEND_BACK.search(text):
+        return "return"
     for word in ("return", "refund", "cancel", "contact", "shipping"):
         if word in text:
             return word
@@ -58,7 +62,7 @@ def rules(run, state):
                 Task(tool="propose", order_id=cmd["order_id"], amount=cmd["amount"], after=[0]),
             ]
         )
-    text = " ".join(state["message"].lower().split())
+    text = " ".join(state["message"].lower().replace("’", "'").split())
     text = re.sub(r"\$ +(?=\d)", "$", text)
     text = re.sub(r"\busd (\d+(?:\.\d{1,2})?)\b", r"\1 usd", text)
     text = re.sub(r"\border #(?=\d)", "order ", text)
@@ -70,6 +74,15 @@ def rules(run, state):
         return Plan(tasks=[Task(tool="escalate")])
     if re.fullmatch(r"(?:please )?check #?\d{4,9}[.!?]?", text):
         return Plan(tasks=[], question="Should I check order status, payment or a refund?")
+    if evidence.service_request(text):
+        return Plan(tasks=[Task(tool="escalate")])
+    if (
+        not ids
+        and re.search(r"\b(?:previous|another|other) order\b", text)
+        and re.search(r"eligib|qualif|(?:can i|i can|could i|i could) get", text)
+        and re.search(r"refund|money back", text)
+    ):
+        return Plan(tasks=[Task(tool="eligibility")], question=ASK)
     if not ids and re.search(r"other order|which one|another order", text):
         return Plan(tasks=[Task(tool="status")], question=ASK)
     if (
@@ -98,6 +111,7 @@ def rules(run, state):
     if (
         not ids
         and not POLICY.search(text)
+        and not evidence.CONTACT.search(text)
         and not state["last_order"]
         and not re.search("damaged|broken", text)
     ):
@@ -108,7 +122,9 @@ def rules(run, state):
         not ids
         and not ref
         and not re.search("damaged|broken", text)
-        and re.search(r"\bit\b|\bthat\b|my order|my payment|this order|its |refund|return", text)
+        and re.search(
+            r"\b(it|this|that|the original)\b|my order|my payment|its |refund|return", text
+        )
     ):
         ref = state["last_order"]
     tasks = []
@@ -121,11 +137,17 @@ def rules(run, state):
         tasks.append(t)
         return len(tasks) - 1
 
-    if DUP.search(text):
+    if evidence.disputed(text):
         if not ref:
             return Plan(tasks=[Task(tool="reconcile")], question=ASK)
-        read = add("payment", ref)
-        add("reconcile", ref, after=[read])
+        # Reconciliation reads payment evidence itself. Preserve distinct requests.
+        if re.search(r"payment history|refund|money back", text):
+            read = add("payment", ref)
+            add("reconcile", ref, after=[read])
+        else:
+            if evidence.LOCATION.search(text):
+                add("track" if "track" in text else "status", ref)
+            add("reconcile", ref)
         return Plan(tasks=tasks)
     if "cancel" in text and "refund" in text and not POLICY.search(text):
         if not ref:
@@ -171,36 +193,61 @@ def rules(run, state):
         check = add("payment", int(pay[1]))
         add("pay", int(pay[1]), method=pay[2], after=[check])
         return Plan(tasks=tasks)
+    if evidence.IMPORT.search(text) and not ids:
+        return Plan(tasks=[Task(tool="policy", topic="unknown")])
+    if (
+        len(ids) == 1
+        and re.search(r"\breturn\b", text)
+        and re.search(r"\b(?:get|have) (?:my |the )?money back\b", text)
+        and not POLICY.search(text)
+    ):
+        return Plan(tasks=[Task(tool="return", order_id=ref)])
     for clause in re.split(r"\b(?:and|then|also)\b|[;?!]|\.\s", text):
         found = ID.findall(clause)
         oid = int(found[0]) if found else ref
         if not clause.strip():
             continue
-        if POLICY.search(clause) or re.search(
-            "shipping options|contact support|how do i return", clause
+        # A negative shipping premise is context for a later eligibility
+        # question, unless the customer also asked us to check delivery.
+        if (
+            ref
+            and re.search(r"\b(?:no dispatch|not shipped|hasn't shipped|not dispatched)\b", clause)
+            and not re.search(r"\b(?:check|status|where|track|when)\b", clause)
+            and re.search(r"refund|reimburse|money back", text)
+            and not re.search(r"refund|reimburse|money back", clause)
+        ):
+            continue
+        if (
+            POLICY.search(clause)
+            or evidence.CONTACT.search(clause)
+            or re.search("shipping options|contact support|how do i return", clause)
         ):
             add("policy", topic=topic(clause))
-        elif "history" in clause and "payment" not in clause:
+        elif (
+            "history" in clause or re.search(r"\b(purchases|recent orders|past orders)\b", clause)
+        ) and "payment" not in clause:
             add("history")
         elif re.search(r"manager|human|agent please|support ticket|representative|escalat", clause):
             add("escalate")
         elif "refund" in clause and re.search(r"transaction|credit|statement|bank", clause):
             add("transactions", oid)
-        elif re.search(r"refund|money back|reimburse", clause):
-            if re.search(r"status|where|rejected|denied|approved|processed|already", clause):
+        elif re.search(r"refund|money back|reimburse|\bclaim\b", clause):
+            if evidence.PRIOR.search(clause):
                 add("refund_status", oid)
             else:
-                prior = [add("details", oid)] if "damaged" in text or "broken" in text else []
+                prior = (
+                    [add("details", oid)]
+                    if not ids and ("damaged" in text or "broken" in text)
+                    else []
+                )
                 add("eligibility", oid, after=prior)
-        elif "return" in clause:
+        elif "return" in clause or evidence.SEND_BACK.search(clause):
             add("return", oid)
-        elif "replace" in clause or "exchange" in clause:
+        elif re.search(r"replace|exchange|swap", clause):
             add("replacement", oid)
         elif "cancel" in clause:
             add("cancel", oid)
-        elif re.search(
-            "never arrived|never got|not received|haven't received|missing parcel", clause
-        ):
+        elif evidence.LOSS.search(clause):
             add("investigate", oid)
         elif re.search(r"payment|charged|debit|pay |card|paid|transaction", clause):
             add(
@@ -211,9 +258,12 @@ def rules(run, state):
             )
         elif re.search("track|in transit|eta|shipment", clause):
             add("track", oid)
-        elif re.search(r"details|item|how much|what.s in|what did i buy|damaged|broken", clause):
+        elif re.search(
+            r"details|item|how much|what.s in|inside|invoice|bill\b|what did i buy|damaged|broken",
+            clause,
+        ):
             add("details", oid)
-        elif re.search(r"where|order|status|deliver|shipped|dispatch", clause):
+        elif re.search(r"where|order|status|deliver|shipped|dispatch|reach|arriv", clause):
             add("status", oid)
         elif found and tasks and tasks[-1].tool in {"status", "track", "payment", "details"}:
             add(tasks[-1].tool, oid)

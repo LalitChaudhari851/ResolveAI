@@ -15,6 +15,7 @@ from src.database.models import (
     Customer,
     Message,
     Snapshot,
+    ThreadPreference,
     Workflow,
     now,
 )
@@ -42,9 +43,16 @@ def history(db, principal, cid, limits):
     return out[::-1]
 
 
+def ensure_visible(db, cid):
+    pref = db.get(ThreadPreference, cid)
+    if pref and pref.deleted_at:
+        raise ResourceNotFoundError()
+
+
 def conversation(engine, principal, session_id):
     with transaction(engine) as db:
         c = owned(db, Conversation, principal, session_id=session_id)
+        ensure_visible(db, c.id)
         return dict(
             session_id=session_id,
             status=c.status,
@@ -59,6 +67,7 @@ def conversation(engine, principal, session_id):
 def inspect_run(engine, principal, wid):
     with transaction(engine) as db:
         w = owned(db, Workflow, principal, id=wid)
+        ensure_visible(db, w.conversation_id)
         return dict(
             workflow_id=wid,
             status=w.status,
@@ -73,6 +82,7 @@ def inspect_run(engine, principal, wid):
 def by_request(engine, principal, request_id):
     with transaction(engine) as db:
         w = owned(db, Workflow, principal, request_id=request_id)
+        ensure_visible(db, w.conversation_id)
         return dict(workflow_id=w.id, status=w.status)
 
 
@@ -88,6 +98,7 @@ def begin(
         existing = db.scalar(select(Workflow).filter_by(**owner, request_id=request_id))
         if existing:
             c = owned(db, Conversation, principal, id=existing.conversation_id)
+            ensure_visible(db, c.id)
             if existing.fingerprint != fingerprint or (session_id and session_id != c.session_id):
                 raise IdempotencyConflictError()
             if existing.output:
@@ -99,6 +110,7 @@ def begin(
             c = Conversation(**owner, id=uuid4().hex, session_id=alias)
             db.add(c)
             db.flush()
+        ensure_visible(db, c.id)
         if c.active:
             raise WorkflowConflict()
         wid = uuid4().hex
@@ -135,6 +147,8 @@ def resume(engine, principal, wid, *, public=False):
             w.output and w.status != "waiting"
         ):
             raise ResourceNotFoundError()
+        if public:
+            ensure_visible(db, w.conversation_id)
         if public and w.settings.get("command"):
             raise ResourceNotFoundError()
         if w.status == "waiting":

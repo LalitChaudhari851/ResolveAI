@@ -18,6 +18,7 @@ from src.database.models import (
     Message,
     Order,
     Payment,
+    ThreadPreference,
     TicketMessage,
     TicketPhoto,
     User,
@@ -153,6 +154,12 @@ def order(db: Database, actor: Principal, oid: int):
         )
 
 
+def visible_thread(column):
+    return column.not_in(
+        select(ThreadPreference.conversation_id).where(ThreadPreference.deleted_at.is_not(None))
+    )
+
+
 @router.get("/threads")
 def threads(
     db: Database, actor: Principal, search: str = Query("", max_length=80), offset: Offset = 0
@@ -167,7 +174,13 @@ def threads(
             .limit(1)
             .scalar_subquery()
         )
-        stmt = select(C, first).filter_by(**actor.scope())
+        first = func.coalesce(
+            select(ThreadPreference.title)
+            .where(ThreadPreference.conversation_id == C.id)
+            .scalar_subquery(),
+            first,
+        )
+        stmt = select(C, first).filter_by(**actor.scope()).where(visible_thread(C.id))
         if search:
             stmt = stmt.where(first.icontains(search, autoescape=True))
         return [
@@ -199,7 +212,9 @@ def steps(w):
 def thread(db: Database, actor: Principal, sid: str, offset: Offset = 0):
     require(actor, "chat")
     with transaction(db) as s:
-        c = s.scalar(select(C).filter_by(**actor.scope(), session_id=sid))
+        c = s.scalar(
+            select(C).filter_by(**actor.scope(), session_id=sid).where(visible_thread(C.id))
+        )
         if not c:
             raise ResourceNotFoundError()
         stmt = (
@@ -326,6 +341,7 @@ def case(db: Database, actor: Principal, tid: int):
                 for m in s.scalars(
                     select(Message)
                     .filter_by(**scope, workflow_id=t.workflow_ref)
+                    .where(visible_thread(Message.conversation_id))
                     .order_by(Message.id)
                 )
             ]

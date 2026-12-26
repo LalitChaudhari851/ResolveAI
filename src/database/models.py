@@ -665,3 +665,24 @@ class ArticleVersion(Base):
             name="ck_article_stage",
         ),
     )
+
+
+class NotificationRead(Base):
+    __tablename__ = "notification_reads"
+    tenant_id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    event_key: Mapped[str] = mapped_column(String(40), primary_key=True)
+    read_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=now)
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["user_id", "tenant_id"], ["tenant_memberships.user_id", "tenant_memberships.tenant_id"]
+        ),
+    )
+
+
+class ThreadPreference(Owner, Base):
+    __tablename__ = "thread_preferences"
+    conversation_id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    title: Mapped[str | None] = mapped_column(String(90))
+    deleted_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    __table_args__ = (conversation_fk(),)

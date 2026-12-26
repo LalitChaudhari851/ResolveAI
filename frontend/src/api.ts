@@ -58,7 +58,10 @@ async function send<T>(
     if (err instanceof DOMException && err.name === "AbortError") throw err;
     throw new HttpError("Unable to reach the ResolveAI server.", 0);
   }
-  const result = await res.json().catch(() => null);
+  const result =
+    res.ok && res.headers.get("content-type")?.startsWith("image/jpeg")
+      ? await res.blob()
+      : await res.json().catch(() => null);
   if (version !== generation) throw new Error("Session changed");
   if (!res.ok)
     throw new HttpError(

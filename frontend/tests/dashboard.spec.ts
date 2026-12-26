@@ -21,7 +21,11 @@ test("authenticated support and settlement across isolated sessions", async ({
     );
     expect.soft(overflow, name + " overflow").toBe(false);
     await p.screenshot({
-      path: "../docs/screenshots/" + name + ".png",
+      path:
+        (process.env.QA_SCREENSHOTS || "../docs/screenshots") +
+        "/" +
+        name +
+        ".png",
       animations: "disabled",
       fullPage: true,
     });
@@ -115,13 +119,17 @@ test("authenticated support and settlement across isolated sessions", async ({
   await s.getByLabel("Internal note (hidden from customer)").fill(internalText);
   await s.getByRole("button", { name: "Add internal note" }).click();
   await expect(s.getByText(internalText)).toBeVisible();
-  await expect(s.locator("dl").getByText("Pending", { exact: true })).toBeVisible();
+  await expect(
+    s.locator("dl").getByText("Pending", { exact: true }),
+  ).toBeVisible();
   await s.getByRole("button", { name: "Public reply" }).click();
   const publicText = "We received your ticket and are checking now.";
   await s.getByLabel("Reply to ticket").fill(publicText);
   await s.getByRole("button", { name: "Send reply" }).click();
   await expect(s.getByText(publicText)).toBeVisible();
-  await expect(s.locator("dl").getByText("Pending", { exact: true })).toHaveCount(0);
+  await expect(
+    s.locator("dl").getByText("Pending", { exact: true }),
+  ).toHaveCount(0);
   await s.getByRole("button", { name: "Resolve ticket" }).click();
   await s.getByRole("button", { name: "Confirm", exact: true }).click();
   await expect(s.locator(".badge.closed").first()).toBeVisible();
@@ -159,10 +167,14 @@ test("authenticated support and settlement across isolated sessions", async ({
   await c.locator(".ticketList .case").first().click();
   await expect(c.getByText(publicText)).toBeVisible();
   await expect(c.getByText(internalText)).toHaveCount(0);
-  await expect(c.getByRole("button", { name: "Internal note (staff only)" })).toHaveCount(0);
+  await expect(
+    c.getByRole("button", { name: "Internal note (staff only)" }),
+  ).toHaveCount(0);
   await expect(c.getByLabel("Ticket assignee")).toHaveCount(0);
   await expect(c.getByLabel("Ticket priority")).toHaveCount(0);
-  await expect(c.getByText("Sending a reply will reopen this resolved ticket.")).toBeVisible();
+  await expect(
+    c.getByText("Sending a reply will reopen this resolved ticket."),
+  ).toBeVisible();
   const customerFollowup = "Thanks, please confirm when it ships.";
   await c.getByLabel("Reply to ticket").fill(customerFollowup);
   await c.getByRole("button", { name: "Send reply" }).click();
@@ -238,9 +250,65 @@ test("authenticated support and settlement across isolated sessions", async ({
 test("shows clear login error on invalid credentials", async ({ page }) => {
   await page.goto("/", { timeout: 90000 });
   await page.getByLabel("Work email").fill("customer@resolve.test");
-  await page.getByLabel("Password", { exact: true }).fill("incorrect-password-12345");
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill("incorrect-password-12345");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("alert")).toContainText(
     "Invalid email, password, or workspace ID.",
   );
+});
+
+test("customer claims, protected actions and synthetic cancellation", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByLabel("Work email").fill("customer@resolve.test");
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill(process.env.QA_CUSTOMER!);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.locator("nav")).toBeVisible();
+  await page.goto("/inbox");
+  await page.getByRole("button", { name: "Open a ticket" }).click();
+  await page
+    .getByLabel("Subject", { exact: true })
+    .fill("New shipping question");
+  await page
+    .getByLabel("Describe the issue")
+    .fill("Can I collect the package?");
+  await page.getByRole("button", { name: "Submit ticket" }).click();
+  await expect(
+    page.getByText("Can I collect the package?").first(),
+  ).toBeVisible();
+  await page.goto("/orders?id=1006");
+  await page.getByText("Return or replace", { exact: true }).click();
+  await expect(page.getByRole("button", { name: "Cancel order" })).toHaveCount(
+    0,
+  );
+  await page.getByLabel("Request type").selectOption("replacement");
+  await page.getByLabel("Describe the issue").fill("Cracked housing");
+  await page
+    .getByLabel("Damage photo")
+    .setInputFiles({
+      name: "damage.png",
+      mimeType: "image/png",
+      buffer: await page.screenshot({
+        clip: { x: 0, y: 0, width: 32, height: 32 },
+      }),
+    });
+  await page.getByRole("button", { name: "Submit ticket" }).click();
+  const download = page.waitForEvent("download");
+  await page.getByText("Download damage photo").click();
+  expect((await download).suggestedFilename()).toMatch(/damage-\d+.jpg/);
+  await page.goto("/orders?id=1003");
+  await page.getByRole("button", { name: "Cancel order" }).click();
+  await page.getByRole("button", { name: "Confirm", exact: true }).click();
+  await expect(
+    page.getByRole("dialog").getByText("Cancelled").first(),
+  ).toBeVisible();
+  await page.goto("/users");
+  await expect(
+    page.getByRole("heading", { name: /Welcome back/ }),
+  ).toBeVisible();
 });

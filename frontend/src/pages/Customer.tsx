@@ -1,3 +1,4 @@
+import { OrderActions } from "./Requests";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -302,6 +303,7 @@ function OrderDetail({ o }: { o: Order }) {
             : "Currently ineligible",
         }}
       />
+      <OrderActions order={o} />
       {o.refunds.map((r) => (
         <div className="between" key={r.id}>
           Refund #{r.id} · {date(r.date)} · {money(r.amount, o.currency)}{" "}

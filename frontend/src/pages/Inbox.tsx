@@ -1,7 +1,15 @@
+import { NewRequest, Photo } from "./Requests";
 import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import { AlertTriangle, Archive, Lock, MessageSquare, RefreshCw, Send } from "lucide-react";
+import {
+  AlertTriangle,
+  Archive,
+  Lock,
+  MessageSquare,
+  RefreshCw,
+  Send,
+} from "lucide-react";
 import { api, D, params, refresh, useData } from "../api";
 import {
   Action,
@@ -15,9 +23,17 @@ import {
   Title,
   toast,
 } from "../ui/common";
-import type { Message, StaffMember, Ticket, TicketMessage, User } from "../types";
+import type {
+  Message,
+  StaffMember,
+  Ticket,
+  TicketMessage,
+  User,
+} from "../types";
 
 type CaseData = {
+  kind: string;
+  has_photo: boolean;
   ticket: Ticket;
   customer: string;
   messages: Message[];
@@ -163,8 +179,15 @@ function ReplyComposer({
   const [visibility, setVisibility] = useState<"public" | "internal">("public");
 
   const send = useMutation({
-    mutationFn: (payload: { body: string; visibility: "public" | "internal" }) =>
-      api<TicketMessage>(`/v1/tickets/${t.ticket_id}/messages`, payload, "POST"),
+    mutationFn: (payload: {
+      body: string;
+      visibility: "public" | "internal";
+    }) =>
+      api<TicketMessage>(
+        `/v1/tickets/${t.ticket_id}/messages`,
+        payload,
+        "POST",
+      ),
     onSuccess: () => {
       setBody("");
       toast(visibility === "internal" ? "Internal note added" : "Reply sent");
@@ -182,7 +205,11 @@ function ReplyComposer({
   return (
     <form className="stack replyComposer" onSubmit={submit}>
       {isStaff && (
-        <div className="row wrap visibilityToggle" role="group" aria-label="Message visibility">
+        <div
+          className="row wrap visibilityToggle"
+          role="group"
+          aria-label="Message visibility"
+        >
           <button
             type="button"
             className={visibility === "public" ? "selected" : ""}
@@ -278,6 +305,12 @@ function Case({
         <Data q={q}>
           {(d) => (
             <div className="stack">
+              {d.has_photo && (
+                <>
+                  <strong>{label(d.kind)} · Synthetic request</strong>
+                  <Photo id={t.ticket_id} />
+                </>
+              )}
               {d.messages.length > 0 && (
                 <div className="stack">
                   <h4>Linked assistant conversation</h4>
@@ -434,6 +467,16 @@ export default function Inbox({ user }: { user: User }) {
           <RefreshCw />
           Refresh
         </button>
+        {!isStaff && (
+          <NewRequest
+            opened={(id) => {
+              filter("");
+              set("all");
+              page(0);
+              change({ id: String(id) });
+            }}
+          />
+        )}
         {user.role === "support" && (
           <Link to="/approvals" className="button primary">
             Review refunds

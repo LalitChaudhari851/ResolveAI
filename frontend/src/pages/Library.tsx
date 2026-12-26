@@ -1,3 +1,4 @@
+import { Articles } from "./Articles";
 import { Inference } from "./Inference";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -21,7 +22,9 @@ export function Knowledge({ user }: { user: User }) {
     [s, set] = useState(url.get("q") || ""),
     [current, open] = useState<Policy | null>(null),
     [inventory, show] = useState(false);
-  const lib = useData<{ provider: string; docs: Policy[] }>(D + "/library"),
+  const lib = useData<{ provider: string; docs: Policy[] }>(
+      user.role === "administrator" ? "" : D + "/library",
+    ),
     tools = useData<{
       server: string;
       transport: string;
@@ -44,7 +47,13 @@ export function Knowledge({ user }: { user: User }) {
           </button>
         )}
       </Title>
-      {inventory ? (
+      {!inventory && (
+        <Articles
+          manage={user.role === "manager" || user.role === "administrator"}
+          search={s}
+        />
+      )}
+      {user.role === "administrator" ? null : inventory ? (
         <Data q={tools}>
           {(d) => (
             <Panel title={d.server} action={<Badge value={d.transport} />}>

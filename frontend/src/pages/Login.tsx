@@ -14,11 +14,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { HttpError, login } from "../api";
 import type { User } from "../types";
+import { LocalAccount } from "./LocalAccount";
 import { Brand } from "../ui/common";
 function loginErrorMessage(err: unknown): string {
   if (err instanceof HttpError) {
-    if (err.status === 401)
-      return "Invalid email, password, or workspace ID.";
+    if (err.status === 401) return "Invalid email, password, or workspace ID.";
     if (err.status === 403)
       return "Sign-in is blocked from this origin. Open the configured dashboard URL (http://127.0.0.1:5173/).";
     if (err.status === 429)
@@ -122,6 +122,7 @@ export default function Login({
             <ArrowRight />
           </button>
         </form>
+        <LocalAccount />
         <span className="muted row">
           <ShieldCheck />
           Local workspace · Synthetic data

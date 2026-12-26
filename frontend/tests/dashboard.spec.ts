@@ -288,15 +288,13 @@ test("customer claims, protected actions and synthetic cancellation", async ({
   );
   await page.getByLabel("Request type").selectOption("replacement");
   await page.getByLabel("Describe the issue").fill("Cracked housing");
-  await page
-    .getByLabel("Damage photo")
-    .setInputFiles({
-      name: "damage.png",
-      mimeType: "image/png",
-      buffer: await page.screenshot({
-        clip: { x: 0, y: 0, width: 32, height: 32 },
-      }),
-    });
+  await page.getByLabel("Damage photo").setInputFiles({
+    name: "damage.png",
+    mimeType: "image/png",
+    buffer: await page.screenshot({
+      clip: { x: 0, y: 0, width: 32, height: 32 },
+    }),
+  });
   await page.getByRole("button", { name: "Submit ticket" }).click();
   const download = page.waitForEvent("download");
   await page.getByText("Download damage photo").click();
@@ -311,4 +309,57 @@ test("customer claims, protected actions and synthetic cancellation", async ({
   await expect(
     page.getByRole("heading", { name: /Welcome back/ }),
   ).toBeVisible();
+});
+
+test("local signup prompt and scoped workspace publishing", async ({
+  browser,
+}) => {
+  const member = await browser.newPage();
+  const manager = await browser.newPage();
+  try {
+    await member.goto("/");
+    await member.getByText("Create customer account", { exact: true }).click();
+    await member.getByLabel("Account email").fill("reader@resolve.test");
+    await member.getByText("Send code", { exact: true }).click();
+    await expect(member.getByLabel("Verification code")).toBeVisible();
+    await member.keyboard.press("Escape");
+    for (const [role, p] of [
+      ["customer", member],
+      ["manager", manager],
+    ] as const) {
+      await p.goto("/");
+      await p.getByLabel("Work email").fill(role + "@resolve.test");
+      await p
+        .getByLabel("Password", { exact: true })
+        .fill(process.env["QA_" + role.toUpperCase()]!);
+      await p.getByRole("button", { name: "Sign in" }).click();
+      await expect(p.locator("nav")).toBeVisible();
+      await p.goto("/knowledge");
+    }
+    await manager.getByText("New article", { exact: true }).click();
+    await manager.getByLabel("Article title").fill("Store opening hours");
+    await manager
+      .getByLabel("Upload text or Markdown")
+      .setInputFiles({
+        name: "hours.txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from("We open at nine."),
+      });
+    await expect(manager.getByLabel("Article content")).toHaveValue(
+      "We open at nine.",
+    );
+    await manager.getByText("Save draft").click();
+    await manager.getByText("Store opening hours").click();
+    await manager.getByRole("button", { name: "Publish", exact: true }).click();
+    await manager.getByRole("button", { name: "Confirm", exact: true }).click();
+    await expect(manager.getByText("Published", { exact: true })).toBeVisible();
+    await member.reload();
+    await member.getByText("Store opening hours").click();
+    await expect(member.getByText("We open at nine.")).toBeVisible();
+    await expect(member.getByText("Edit article")).toHaveCount(0);
+    await expect(member.getByText("New article")).toHaveCount(0);
+  } finally {
+    await member.context().close();
+    await manager.context().close();
+  }
 });

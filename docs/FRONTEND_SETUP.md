@@ -10,7 +10,7 @@ Set-Location -LiteralPath 'C:\Users\lalit\Desktop\Data Science\ResolveAI'
 .\scripts\dashboard.ps1 -Service api -Initialize -TicketHistory
 ```
 
-The optional -TicketHistory switch adds 54 reproducible synthetic tickets for another customer in the same tenant. Repeating it skips existing fixture references. It never inserts approval decisions, financial effects or usage metrics. Set four different private passphrases at the prompts. Use at least 15 characters and eight distinct characters, excluding each account name. Initialization refuses to overwrite `.local/dashboard.db`. If account setup was interrupted after seeding, retry with `.\scripts\dashboard.ps1 -Service api -Bootstrap`. On subsequent starts run `.\scripts\dashboard.ps1 -Service api`. Each start generates an ephemeral signing secret. Sessions with valid refresh credentials can rotate after restart.
+The optional -TicketHistory switch adds 54 reproducible synthetic tickets for another customer in the same tenant. Repeating it skips existing fixture references. It never inserts approval decisions, financial effects or usage metrics. Set four different private passphrases at the prompts. Use at least 15 characters and eight distinct characters, excluding each account name. Initialization refuses to overwrite `.local/workspace.db`. If account setup was interrupted after seeding, retry with `.\scripts\dashboard.ps1 -Service api -Bootstrap`. On subsequent starts run `.\scripts\dashboard.ps1 -Service api`. Each start generates an ephemeral signing secret. Sessions with valid refresh credentials can rotate after restart.
 
 ## Second terminal
 
@@ -43,3 +43,15 @@ npm.cmd run e2e
 ```
 
 The browser suite uses installed Chrome or Edge on Windows, a temporary migrated database, one-time randomly generated credentials, and isolated loopback ports 8193 and 5193. It captures synthetic screenshots under docs/screenshots. The test-only persistence check is registered by scripts/dashboard_test.py exclusively. The development server is intended for local use.
+
+## Local verification and recovery
+
+This launcher uses a new synthetic .local/workspace.db and leaves the earlier dashboard.db untouched. Initialize it once with the command above. The outbox is enabled only in local mode with RESOLVE_SIGNUP_TENANT set by the server. Use Create customer account or Forgot password, then in a private PowerShell window at the project root run
+
+```powershell
+.\scripts\dashboard.ps1 -Service outbox
+```
+
+Enter the demo email and paste the code into the app. Set your password at verification. Codes expire in 20 minutes and are replaced on reissue. Only the local CLI can derive codes from the private signing key. Use synthetic addresses. The mailbox simulates delivery and provides no proof of real mailbox ownership.
+
+Managers and administrators manage workspace articles in Knowledge Base. Import UTF-8 text or Markdown. Each edit saves a draft, keeping the last published version visible until publication or archive. The reader displays plain text. These articles never alter financial policy or enter prompts automatically.

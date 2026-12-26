@@ -10,7 +10,8 @@ def main():
     import uvicorn
 
     os.environ.update(
-        RESOLVE_ENV="test",
+        RESOLVE_ENV="local",
+        RESOLVE_SIGNUP_TENANT="1",
         PYTHON_DOTENV_DISABLED="1",
         RESOLVE_JWT_SECRET=secrets.token_urlsafe(48),
         RESOLVE_PROVIDER="offline",

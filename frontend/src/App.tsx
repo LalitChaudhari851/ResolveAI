@@ -78,7 +78,7 @@ const pages: Entry[] = [
   ["/payments", "Payments", CreditCard, "c", () => <Orders payments />],
   ["/inbox", "Support Inbox", Archive, "csm", Inbox],
   ["/approvals", "Approvals", CheckCheck, "csm", Approvals],
-  ["/knowledge", "Knowledge Base", BookOpen, "csm", Knowledge],
+  ["/knowledge", "Knowledge Base", BookOpen, "csma", Knowledge],
   ["/activity", "Agent Activity", Activity, "m", ActivityPage],
   ["/analytics", "Analytics", ChartNoAxesCombined, "m", () => <Analytics />],
   ["/users", "Users", Users, "a", () => <Admin />],

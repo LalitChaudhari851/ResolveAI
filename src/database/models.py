@@ -634,3 +634,34 @@ class TicketPhoto(Owner, Base):
             ],
         ),
     )
+
+
+class LocalMail(Base):
+    __tablename__ = "local_mail"
+    digest: Mapped[str] = mapped_column(String(64), primary_key=True)
+    nonce: Mapped[str] = mapped_column(String(32))
+    tenant_id: Mapped[int] = mapped_column(ForeignKey("tenants.tenant_id"))
+    email: Mapped[str] = mapped_column(String(254))
+    purpose: Mapped[str] = mapped_column(String(16))
+    user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
+    issued_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    used_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    __table_args__ = (Index("ix_mail_recipient", "tenant_id", "email", "purpose"),)
+
+
+class ArticleVersion(Base):
+    __tablename__ = "article_versions"
+    tenant_id: Mapped[int] = mapped_column(ForeignKey("tenants.tenant_id"), primary_key=True)
+    article_id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    version: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(120))
+    body: Mapped[str] = mapped_column(Text)
+    stage: Mapped[str] = mapped_column(String(16))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=now)
+    __table_args__ = (
+        CheckConstraint(
+            "version > 0 AND stage IN ('draft','published','archived','superseded')",
+            name="ck_article_stage",
+        ),
+    )

@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Engine
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from src import auth_api, browser_api, dashboard_api
+from src import auth_api, browser_api, customer_api, dashboard_api
 from src.approval_api import router
 from src.core.config import Identity
 from src.core.exceptions import BusinessError, InvalidRequestError
@@ -65,6 +65,7 @@ app.include_router(auth_api.admin)
 app.include_router(ops)
 app.include_router(browser_api.router)
 app.include_router(dashboard_api.router)
+app.include_router(customer_api.router)
 app.add_middleware(BodyLimit)
 app.add_middleware(
     TrustedHostMiddleware,

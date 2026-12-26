@@ -19,6 +19,7 @@ from src.database.models import (
     Order,
     Payment,
     TicketMessage,
+    TicketPhoto,
     User,
     now,
 )
@@ -366,6 +367,9 @@ def case(db: Database, actor: Principal, tid: int):
             else []
         )
         return dict(
+            has_photo=s.scalar(select(TicketPhoto.ticket_id).filter_by(**scope, ticket_id=tid))
+            is not None,
+            kind=(t.details or {}).get("kind", "support"),
             ticket=ticket_info(
                 t,
                 assignee_email=assignee_emails.get(t.assignee_id),

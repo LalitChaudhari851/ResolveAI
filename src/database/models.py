@@ -277,10 +277,16 @@ class TicketMessage(Owner, Base):
     __table_args__ = (
         ForeignKeyConstraint(
             ["tenant_id", "customer_id", "ticket_id"],
-            ["support_tickets.tenant_id", "support_tickets.customer_id", "support_tickets.ticket_id"],
+            [
+                "support_tickets.tenant_id",
+                "support_tickets.customer_id",
+                "support_tickets.ticket_id",
+            ],
             name="fk_ticket_message_ticket",
         ),
-        CheckConstraint("author_role IN ('customer','support','manager')", name="ck_ticket_msg_role"),
+        CheckConstraint(
+            "author_role IN ('customer','support','manager')", name="ck_ticket_msg_role"
+        ),
         CheckConstraint("visibility IN ('public','internal')", name="ck_ticket_msg_visibility"),
         CheckConstraint(
             "author_role <> 'customer' OR visibility = 'public'",
@@ -612,3 +618,19 @@ event.listen(SecurityEvent, "before_update", append_only)
 event.listen(SecurityEvent, "before_delete", append_only)
 event.listen(TicketMessage, "before_update", append_only)
 event.listen(TicketMessage, "before_delete", append_only)
+
+
+class TicketPhoto(Owner, Base):
+    __tablename__ = "ticket_photos"
+    ticket_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    content: Mapped[bytes] = mapped_column(LargeBinary)
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "customer_id", "ticket_id"],
+            [
+                "support_tickets.tenant_id",
+                "support_tickets.customer_id",
+                "support_tickets.ticket_id",
+            ],
+        ),
+    )

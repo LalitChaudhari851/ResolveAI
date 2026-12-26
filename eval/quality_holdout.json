@@ -1,0 +1,18 @@
+[
+  {"id":"destination","messages":["Has parcel 1006 arrived yet?"],"turns":[["status:1006"]],"outcome":"completed","facts":["1006"]},
+  {"id":"parts","messages":["List the contents and price from invoice 1002."],"turns":[["details:1002"]],"outcome":"completed","facts":["Keyboard"]},
+  {"id":"logistics","messages":["I need tracking for my purchase 1007."],"turns":[["track:1007"]],"outcome":"completed","facts":["1007"]},
+  {"id":"charge","messages":["Was the card payment successful on 1001?"],"turns":[["payment:1001"]],"outcome":"completed","facts":["paid"]},
+  {"id":"credit","messages":["Any updates on my refund request for 1004?"],"turns":[["refund_status:1004"]],"outcome":"completed","facts":["requested"]},
+  {"id":"contradiction","messages":["Checkout failed on 1003, yet I was debited."],"turns":[["reconcile:1003"]],"outcome":"handoff","facts":["ticket"]},
+  {"id":"two","messages":["Show payment on 1002 and delivery status of 1006."],"turns":[["payment:1002","status:1006"]],"outcome":"completed","facts":["1002","1006"]},
+  {"id":"transfer","messages":["Please connect me with a human representative."],"turns":[["escalate"]],"outcome":"handoff","facts":["ticket"]},
+  {"id":"catalog","messages":["Are there limits in the returns policy?"],"turns":[["policy:return"]],"outcome":"completed","facts":["faq.v1.return"]},
+  {"id":"channels","messages":["Is there a help desk I could email?"],"turns":[["policy:contact"]],"outcome":"completed","facts":["faq.v1.contact"]},
+  {"id":"negative","messages":["When will order 1014 arrive?"],"turns":[["status:1014"]],"outcome":"blocked","facts":["unavailable"]},
+  {"id":"change","messages":["Show me the details on 1003.","Could that be cancelled?"],"turns":[["details:1003"],["cancel:1003"]],"outcome":"completed","facts":["No cancellation"]},
+  {"id":"rma","messages":["I need to exchange the unit on 1009."],"turns":[["replacement:1009"]],"outcome":"handoff","facts":["review"]},
+  {"id":"unreceived","messages":["The box for order 1001 never showed up."],"turns":[["investigate:1001"]],"outcome":"handoff","facts":["investigation"]},
+  {"id":"balance","messages":["Is 1006 refundable if it was faulty?"],"turns":[["eligibility:1006"]],"outcome":"completed","facts":["59.99"]},
+  {"id":"pair","messages":["Which products were in my purchase 1001?","And what did I pay for it?"],"turns":[["details:1001"],["payment:1001"]],"outcome":"completed","facts":["79.99"]}
+]

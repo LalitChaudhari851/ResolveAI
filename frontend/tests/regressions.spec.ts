@@ -202,6 +202,37 @@ test("natural replies use the same refund safeguards as yes and no", async ({
   expect(decisions).toEqual(["no", "no", "yes", "yes"]);
 });
 
+test("chat remembers the order and replaces the proposal before a decision", async ({
+  page,
+}) => {
+  await customer(page);
+  await page.goto("/assistant");
+  const input = page.getByLabel("Message", { exact: true });
+  const latest = page.locator(".bot").last();
+  const send = async (text: string) => {
+    await input.fill(text);
+    await input.press("Enter");
+  };
+  await send("I want a refund for order 1006");
+  await expect(latest).toContainText("exact USD amount");
+  await send("no thanks");
+  await expect(latest).toContainText("draft cancelled");
+  await send("I need a refund for order 1006");
+  await expect(latest).toContainText("exact USD amount");
+  await send("two dollars");
+  await expect(latest).toContainText("2.00 USD");
+  await send("actually make it three");
+  await expect(latest).toContainText("3.00 USD");
+  await expect(
+    page.getByRole("button", { name: "Confirm $2.00 refund" }),
+  ).toHaveCount(0);
+  await expect(page.locator(".refundHint")).toContainText("Reply yes");
+  await send("no");
+  await expect(latest).toContainText("No refund was issued");
+  await send("yes");
+  await expect(page.getByText(/No current refund prompt/)).toBeVisible();
+});
+
 test("knowledge search sends literal text and resets pagination", async ({
   page,
 }) => {

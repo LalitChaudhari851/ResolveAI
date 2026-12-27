@@ -266,6 +266,7 @@ export default function Assistant() {
     prompt.actions.includes("confirm");
   const canCancel = prompt?.actions.includes("cancel");
   const draftTarget = useRef<string | undefined>(undefined);
+  const draftWorkflow = useRef<string | undefined>(undefined);
   const deciding = useIsMutating({ mutationKey: [path] }) > 0;
   const answer = useMutation({
     mutationKey: [path],
@@ -318,6 +319,7 @@ export default function Assistant() {
       message: string;
       request_id: string;
       session_id?: string;
+      reply_to?: string;
     }) =>
       api<{ session_id: string }>(
         "/chat/stream",
@@ -356,6 +358,8 @@ export default function Assistant() {
   function choose(id?: string) {
     if (turn.isPending || answer.isPending) return;
     turn.reset();
+    draftWorkflow.current = undefined;
+    draftTarget.current = undefined;
     update(id ? { id } : {});
     set("");
     older(0);
@@ -366,7 +370,9 @@ export default function Assistant() {
     if (!draft.trim() || turn.isPending || deciding || answer.isPending) return;
     const text = draft.trim();
     const word = refundReply(text);
-    if (word === "yes" || word === "no") {
+    const discardDraft =
+      word === "no" && latest?.status === "clarify" && !target;
+    if (word === "yes" || (word === "no" && !discardDraft)) {
       if (!prompt || draftTarget.current !== prompt.id) {
         toast(
           "No current refund prompt for this reply. Check the latest request.",
@@ -391,12 +397,16 @@ export default function Assistant() {
       return;
     }
     turn.mutate(
-      turn.variables?.message === text && turn.isError
+      turn.variables?.message === text &&
+        turn.variables.session_id === (sid || undefined) &&
+        turn.variables.reply_to === draftWorkflow.current &&
+        turn.isError
         ? turn.variables
         : {
             message: text,
             request_id: randomId(),
             session_id: sid || undefined,
+            reply_to: sid ? draftWorkflow.current : undefined,
           },
     );
   }
@@ -643,7 +653,10 @@ export default function Assistant() {
                     : "Message ResolveAI…"
               }
               onChange={(e) => {
-                if (!draft.trim()) draftTarget.current = target;
+                if (!draft.trim()) {
+                  draftTarget.current = target;
+                  draftWorkflow.current = latest?.workflow;
+                }
                 set(e.target.value);
               }}
               onKeyDown={(e) => {

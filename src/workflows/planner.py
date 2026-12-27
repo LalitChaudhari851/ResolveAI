@@ -9,7 +9,7 @@ from src.database.engine import transaction
 from src.database.models import OrderItem
 from src.workflows import evidence
 from src.workflows.providers import plan_reads
-from src.workflows.refund_clarification import ask_amount, followup, normalize_refund
+from src.workflows.refund_clarification import draft, followup, normalize_refund
 from src.workflows.types import GLOBAL, Plan, Task
 
 ID = re.compile(r"(?<![\d.$])\b[1-9]\d{3,8}\b(?!\.\d)")
@@ -181,7 +181,7 @@ def rules(run, state):
         # Only accept unambiguous issue descriptions on the write path.
         reason = proposal["reason"]
         if not amount and not reason and proposal["size"] == "partial":
-            return ask_amount(int(proposal["order"]))
+            return draft(int(proposal["order"]), None)
         if reason and not re.fullmatch(
             r"(?:(?:the |a |my )?(?:item|product|package|order) (?:is |was |arrived )?)?"
             r"(?:damage[d]?|broken|defect(?:ive)?|faulty|missing|late|wrong|"
@@ -315,7 +315,7 @@ def supervise(run, state, providers, force_model=False):
                 return clarification, {}, {}, None
             if re.search(r"\brefund\b", state["message"], re.I):
                 check = rules(run, state)
-                if check and check.refund_order:
+                if check and check.refund_draft:
                     return check, {}, {}, None
             if providers[0].settings.version == "v3":
                 from src.workflows.hybrid import decide

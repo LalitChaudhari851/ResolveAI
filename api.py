@@ -117,6 +117,7 @@ Principal = Annotated[Identity, Depends(customer)]
 
 class ChatRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    reply_to: str | None = Field(None, pattern=r"^[0-9a-f]{32}$")
     request_id: str | None = Field(None, pattern=r"^[a-zA-Z0-9_.:-]{1,128}$")
     message: str = Field(min_length=1, max_length=4000)
     session_id: str | None = Field(None, pattern=r"^[a-zA-Z0-9_-][a-zA-Z0-9_.:-]{0,127}$")
@@ -296,7 +297,15 @@ def chat(req: ChatRequest, identity: Principal, db: Database):
         for value in (req.session_id, req.request_id)
     ):
         raise InvalidRequestError()
-    return turn(db, identity, req.message, req.session_id, req.request_id, invoke=run_orchestrator)
+    return turn(
+        db,
+        identity,
+        req.message,
+        req.session_id,
+        req.request_id,
+        reply_to=req.reply_to,
+        invoke=run_orchestrator,
+    )
 
 
 @app.post(

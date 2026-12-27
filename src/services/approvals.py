@@ -171,6 +171,30 @@ def create_approval_request(run, cmd: RefundRequest):
             ):
                 raise WorkflowConflict()
             return proposal(existing)
+        actor = Actor.customer(run.principal)
+        replaced = None
+        if edit := w.settings.get("revision"):
+            if edit["order"] != cmd.order_id or edit["amount"] != f"{cmd.amount:.2f}":
+                raise WorkflowConflict()
+            replaced = find(db, actor, edit["id"], True)
+            if (
+                replaced.conversation_id != w.conversation_id
+                or replaced.requester != actor.identifier
+                or replaced.status != "PENDING"
+                or replaced.expires_at <= now()
+            ):
+                raise WorkflowConflict()
+            # Cancellation and replacement either both commit or both roll back.
+            _decide_locked(
+                db,
+                actor,
+                replaced.id,
+                "cancel",
+                edit["version"],
+                "Replaced by a corrected refund request.",
+            )
+            if replaced.status != "CANCELLED":
+                raise WorkflowConflict()
         repo = Repository(db, run.principal)
         order = repo.order(cmd.order_id, lock=True)
         payment = repo.payment(cmd.order_id, lock=True)
@@ -188,7 +212,7 @@ def create_approval_request(run, cmd: RefundRequest):
             )
         ):
             raise DuplicateRefundError()
-        reason = safe_text(cmd.reason)[:300]
+        reason = replaced.reason if replaced else safe_text(cmd.reason)[:300]
         if not w.settings.get("intake"):
             message = db.scalar(
                 select(Message.body).filter_by(**run.owner, workflow_id=w.id, role="user")
@@ -202,9 +226,9 @@ def create_approval_request(run, cmd: RefundRequest):
         level, risk = policy.classify(
             cumulative(db, policy, payment, amount),
             payment.currency,
-            suspicious(db, repo, cmd.order_id, reason),
+            suspicious(db, repo, cmd.order_id, reason)
+            or bool(replaced and replaced.risk == "flagged"),
         )
-        actor = Actor.customer(run.principal)
         aid = uuid4().hex
         a = ApprovalRequest(
             **run.owner,
@@ -337,54 +361,58 @@ def decide(engine, actor, aid, action, version, reason, *, chat_session=None):
     if not reason or action not in ACTIONS:
         raise InvalidRequestError()
     with transaction(engine, write=True) as db:
-        a = find(db, actor, aid, True)
-        if actor.user_id:
-            security.check_actor(db, actor, "reviews.read", True)
-            if not a.requester.startswith("user:"):
-                raise WorkflowConflict("Legacy proposal requires a fresh request.")
-        elif not demo_enabled():
-            raise security.Forbidden()
-        authorize(a, actor, action)
-        if chat_session is not None:
-            _check_chat_prompt(db, actor, a, chat_session)
-        previous = db.get(ApprovalDecision, a.id)
-        if previous:
-            if (previous.action, previous.version, previous.reviewer, previous.reason) == (
-                action,
-                version,
-                actor.identifier,
-                reason,
-            ):
-                return a
-            raise WorkflowConflict()
-        if (
-            db.scalar(select(Workflow.status).filter_by(**owner(a).model_dump(), id=a.workflow_id))
-            != "waiting"
+        return _decide_locked(db, actor, aid, action, version, reason, chat_session)
+
+
+def _decide_locked(db, actor, aid, action, version, reason, chat_session=None):
+    a = find(db, actor, aid, True)
+    if actor.user_id:
+        security.check_actor(db, actor, "reviews.read", True)
+        if not a.requester.startswith("user:"):
+            raise WorkflowConflict("Legacy proposal requires a fresh request.")
+    elif not demo_enabled():
+        raise security.Forbidden()
+    authorize(a, actor, action)
+    if chat_session is not None:
+        _check_chat_prompt(db, actor, a, chat_session)
+    previous = db.get(ApprovalDecision, a.id)
+    if previous:
+        if (previous.action, previous.version, previous.reviewer, previous.reason) == (
+            action,
+            version,
+            actor.identifier,
+            reason,
         ):
-            raise WorkflowConflict()
-        if a.version != version or a.status != "PENDING" or not a.checkpoint_id:
-            raise WorkflowConflict()
-        if a.fingerprint != fingerprint(a):
-            raise WorkflowConflict()
-        if now() >= a.expires_at:
-            transition(db, a, "EXPIRED", "Review window expired")
             return a
-        db.add(
-            ApprovalDecision(
-                **owner(a).model_dump(),
-                approval_id=aid,
-                action=action,
-                version=version,
-                reviewer=actor.identifier,
-                role=actor.role,
-                reason=reason,
-                fingerprint=a.fingerprint,
-            )
-        )
-        transition(db, a, ACTIONS[action], reason, actor)
-        if actor.user_id:
-            security.audit(db, "approval." + action, a.tenant_id, actor.user_id, "approval", a.id)
+        raise WorkflowConflict()
+    if (
+        db.scalar(select(Workflow.status).filter_by(**owner(a).model_dump(), id=a.workflow_id))
+        != "waiting"
+    ):
+        raise WorkflowConflict()
+    if a.version != version or a.status != "PENDING" or not a.checkpoint_id:
+        raise WorkflowConflict()
+    if a.fingerprint != fingerprint(a):
+        raise WorkflowConflict()
+    if now() >= a.expires_at:
+        transition(db, a, "EXPIRED", "Review window expired")
         return a
+    db.add(
+        ApprovalDecision(
+            **owner(a).model_dump(),
+            approval_id=aid,
+            action=action,
+            version=version,
+            reviewer=actor.identifier,
+            role=actor.role,
+            reason=reason,
+            fingerprint=a.fingerprint,
+        )
+    )
+    transition(db, a, ACTIONS[action], reason, actor)
+    if actor.user_id:
+        security.audit(db, "approval." + action, a.tenant_id, actor.user_id, "approval", a.id)
+    return a
 
 
 def revalidate_approval(db, run, a):

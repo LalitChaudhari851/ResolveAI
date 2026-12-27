@@ -48,8 +48,8 @@ def present(state):
         ticket_id=state.get("ticket_id"),
         latency_ms=state["latency_ms"],
         remaining=state["remaining"],
-        pending=[{"refund_order": state["refund_order"]}]
-        if state.get("refund_order")
+        pending=[state["refund_draft"]]
+        if state.get("refund_draft")
         else [
             t
             for t in state["plan"]
@@ -122,7 +122,16 @@ def _execute(engine, identity, w, *, invoke=None, providers=None, policies=None,
 
 
 def turn(
-    engine, identity, message, session_id=None, request_id=None, *, mode=None, limits=None, **kwargs
+    engine,
+    identity,
+    message,
+    session_id=None,
+    request_id=None,
+    *,
+    mode=None,
+    limits=None,
+    reply_to=None,
+    **kwargs,
 ):
     if not message.strip() or len(message) > 4000 or (session_id and len(session_id) > 128):
         raise InvalidRequestError()
@@ -134,6 +143,7 @@ def turn(
         request_id or uuid4().hex,
         limits or Limits.configured(),
         mode or os.getenv("RESOLVE_AGENT_MODE", "multi"),
+        reply_to=reply_to,
     )
     return _execute(engine, identity, w, **kwargs)
 

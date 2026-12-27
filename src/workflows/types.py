@@ -129,14 +129,19 @@ class Task(Choice):
         return self
 
 
+class RefundDraft(Strict):
+    refund_order: int | None = Field(default=None, gt=0, le=999999999)
+    refund_amount: str | None = Field(default=None, pattern=r"^[0-9]{1,12}\.[0-9]{2}$")
+
+
 class Plan(Strict):
     tasks: list[Task] = Field(max_length=12)
     question: str | None = None
-    refund_order: int | None = Field(default=None, gt=0, le=999999999)
+    refund_draft: RefundDraft | None = None
 
     @model_validator(mode="after")
     def validate_plan(self):
-        if self.refund_order is not None and (self.tasks or not self.question):
+        if self.refund_draft is not None and (self.tasks or not self.question):
             raise ValueError("refund clarification cannot perform actions")
         seen = set()
         for i, t in enumerate(self.tasks):
@@ -189,8 +194,12 @@ class State(TypedDict, total=False):
     history: list[dict]
     last_order: int | None
     awaiting: list[dict]
-    awaiting_refund: int | None
-    refund_order: int | None
+    awaiting_refund: dict | None
+    refund_draft: dict | None
+    reply_bound: bool
+    other_order: int | None
+    single_order: int | None
+    revision: dict | None
     plan: list[dict]
     intents: list[str]
     pending: list[int]

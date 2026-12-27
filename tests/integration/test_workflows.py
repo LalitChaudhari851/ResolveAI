@@ -163,7 +163,7 @@ def test_commit_then_checkpoint_crash(db, owner, monkeypatch, kind):
     monkeypatch.setattr(ScopedSaver, "put", crash)
     with pytest.raises(OrchestrationError):
         if kind == "reserve":
-            turn(db, owner, "Refund order 1001 for damage", request_id="crash")
+            turn(db, owner, "Full refund order 1001 for damage", request_id="crash")
         else:
             sandbox_refund(db, owner, RefundRequest(order_id=1001, reason="damage"), "crash")
     monkeypatch.setattr(ScopedSaver, "put", original)

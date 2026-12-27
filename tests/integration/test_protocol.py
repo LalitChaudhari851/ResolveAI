@@ -56,6 +56,9 @@ def test_demo_reads(db, live):
     for oid, expected in [(1002, False), (1003, True)]:
         decision, _ = client.call(live, "check_cancellation_eligibility", {"order_id": oid})
         assert decision.data.cancellable is expected
+    assert "recorded as paid" in turn(db, live, "Pay for order 1003 using card")["reply"]
+    paid, _ = client.call(live, "check_cancellation_eligibility", {"order_id": 1003})
+    assert paid.data.payment == "paid" and paid.data.cancellable is False
     two = turn(db, live, "My headphones arrived damaged. Can I return them?")
     assert two["status"] == "completed"
     assert all(
@@ -77,7 +80,7 @@ def test_demo_reads(db, live):
 def test_demo_approval(db, live):
     first = turn(db, live, "Refund my damaged order.")
     assert first["status"] == "clarify" and not first["approval_id"]
-    proposal = turn(db, live, "Refund order 1001 for damage", first["session_id"])
+    proposal = turn(db, live, "Full refund order 1001 for damage", first["session_id"])
     assert proposal["status"] == "waiting" and proposal["approval_status"] == "PENDING"
     assert [(e["tool"], e["execution"]["backend"]) for e in proposal["events"]] == [
         ("eligibility", "mcp"),

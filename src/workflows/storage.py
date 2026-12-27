@@ -19,6 +19,7 @@ from src.database.models import (
     Workflow,
     now,
 )
+from src.workflows.refund_clarification import STOP, clean, correction
 from src.workflows.types import Limits
 
 
@@ -86,13 +87,73 @@ def by_request(engine, principal, request_id):
         return dict(workflow_id=w.id, status=w.status)
 
 
+def _context(db, principal, c, message, reply_to):
+    """Bind a reply to the latest server-recorded prompt while the thread is locked."""
+    scope = principal.model_dump()
+    previous = db.scalar(
+        select(Workflow)
+        .join(Message, Message.workflow_id == Workflow.id)
+        .where(
+            Message.conversation_id == c.id,
+            Message.role == "assistant",
+            Workflow.conversation_id == c.id,
+            Workflow.tenant_id == principal.tenant_id,
+            Workflow.customer_id == principal.customer_id,
+        )
+        .order_by(Message.id.desc())
+        .limit(1)
+    )
+    if previous and previous.settings.get("user_id") != principal.user_id:
+        raise ResourceNotFoundError()
+    if reply_to and (not previous or reply_to != previous.id):
+        raise WorkflowConflict("The conversation changed. Check the latest message.")
+    context = dict(
+        reply_bound=bool(reply_to),
+        references=previous.settings.get("references", []) if previous else [],
+    )
+    if not previous or previous.status != "waiting":
+        return context
+    text = clean(message)
+    edit = correction(text)
+    if not edit and not STOP.fullmatch(text):
+        return context
+    prior = db.scalar(
+        select(ApprovalRequest).filter_by(
+            **scope, workflow_id=previous.id, conversation_id=c.id, status="PENDING"
+        )
+    )
+    if not prior or prior.expires_at <= now() or prior.currency != "USD":
+        raise WorkflowConflict()
+    if edit:
+        context["revision"] = dict(
+            id=prior.id,
+            version=prior.version,
+            order=edit[0] or prior.order_id,
+            amount=edit[1] or f"{prior.amount:.2f}",
+        )
+    elif reply_to:
+        context["cancel_prompt"] = dict(id=prior.id, version=prior.version)
+    return context
+
+
 def begin(
-    engine, principal, session_id, message, request_id, limits, mode, command=None, intake=None
+    engine,
+    principal,
+    session_id,
+    message,
+    request_id,
+    limits,
+    mode,
+    command=None,
+    intake=None,
+    reply_to=None,
 ):
     if mode not in {"multi", "single"}:
         raise WorkflowConflict()
     owner = principal.model_dump()
-    fingerprint = sha256((message + str(command or intake or {})).encode()).hexdigest()
+    fingerprint = sha256(
+        (message + str(command or intake or {}) + (reply_to or "")).encode()
+    ).hexdigest()
     with transaction(engine, write=True) as db:
         owned(db, Customer, principal, lock=True)
         existing = db.scalar(select(Workflow).filter_by(**owner, request_id=request_id))
@@ -113,6 +174,9 @@ def begin(
         ensure_visible(db, c.id)
         if c.active:
             raise WorkflowConflict()
+        context = _context(db, principal, c, message, reply_to)
+        if len(c.pending) == 1 and "refund_order" in c.pending[0]:
+            context["refund_reason"] = c.pending[0].get("reason")
         wid = uuid4().hex
         deadline = now() + timedelta(seconds=limits.seconds)
         w = Workflow(
@@ -130,6 +194,7 @@ def begin(
                 command=command,
                 intake=intake,
                 user_id=principal.user_id,
+                **context,
             ),
         )
         c.active = wid
@@ -195,6 +260,11 @@ class Run:
             c = owned(db, Conversation, self.principal, id=w.conversation_id)
             messages = history(db, self.principal, c.id, self.limits)
             m = owned(db, Message, self.principal, workflow_id=w.id, role="user")
+            # Keep the order reference separate from pending read tasks.
+            draft = c.pending[0] if len(c.pending) == 1 and "refund_order" in c.pending[0] else None
+            detail = c.pending[0].get("detail") if len(c.pending) == 1 else None
+            references = set(w.settings.get("references", []))
+            alternatives = references - {c.last_order}
             return dict(
                 **self.owner,
                 conversation_id=c.id,
@@ -202,7 +272,15 @@ class Run:
                 request_id=w.request_id,
                 message=m.body,
                 history=messages[:-1],
-                awaiting=c.pending,
+                awaiting=[] if draft or detail else c.pending,
+                awaiting_detail=detail,
+                awaiting_refund=draft,
+                reply_bound=w.settings.get("reply_bound", False),
+                revision=w.settings.get("revision"),
+                single_order=c.last_order if references == {c.last_order} else None,
+                other_order=next(iter(alternatives))
+                if c.last_order in references and len(alternatives) == 1
+                else None,
                 last_order=c.last_order,
                 iteration=0,
                 mode=self.mode,
@@ -256,8 +334,16 @@ class Run:
             if not resumed:
                 if c.active != w.id:
                     raise WorkflowConflict()
+                mentioned = {
+                    event["order_id"] for event in out.get("events", []) if event.get("order_id")
+                }
                 if orders:
-                    c.last_order = next(iter(orders)) if len(orders) == 1 else None
+                    c.last_order = next(iter(orders)) if len(orders | mentioned) == 1 else None
+                    # Three distinct references already make "the other order" ambiguous.
+                    refs = set(w.settings.get("references", [])) | orders
+                    w.settings = {**w.settings, "references": sorted(refs)[:3]}
+                elif mentioned or (awaiting and not awaiting[0].get("refund_amount")):
+                    c.last_order = None
                 if payments:
                     c.last_payment = next(iter(payments)) if len(payments) == 1 else None
                 c.active = None

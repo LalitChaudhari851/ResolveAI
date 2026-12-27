@@ -2,23 +2,26 @@
 
 from datetime import UTC, datetime
 from decimal import Decimal
+from hashlib import sha256
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Header
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
 from src.auth_api import Database, Limit, Offset, Principal, allowed
 from src.core.config import default_sla_due
-from src.core.exceptions import InvalidRequestError, ResourceNotFoundError
+from src.core.exceptions import IdempotencyConflictError, InvalidRequestError, ResourceNotFoundError
 from src.database.engine import transaction
 from src.database.models import (
     ApprovalEvent,
     Conversation,
+    IdempotencyRecord,
     Membership,
     Order,
     Payment,
     SupportTicket,
+    ThreadPreference,
     TicketMessage,
     User,
     now,
@@ -126,6 +129,12 @@ def orders(
         ]
 
 
+def visible_thread(column):
+    return column.not_in(
+        select(ThreadPreference.conversation_id).where(ThreadPreference.deleted_at.is_not(None))
+    )
+
+
 @router.get("/conversations")
 def conversations(
     db: Database, actor: Principal, offset: Offset = 0, limit: Limit = 50
@@ -136,6 +145,7 @@ def conversations(
             s.scalars(
                 select(Conversation.session_id)
                 .filter_by(**actor.scope())
+                .where(visible_thread(Conversation.id))
                 .order_by(Conversation.updated_at.desc())
                 .offset(offset)
                 .limit(limit)
@@ -184,7 +194,9 @@ def _staff_emails(s, tenant_id: int, user_ids: set[str]) -> dict[str, str]:
     )
 
 
-def _message_out(m: TicketMessage, *, author_email: str | None, for_customer: bool) -> TicketMessageOut:
+def _message_out(
+    m: TicketMessage, *, author_email: str | None, for_customer: bool
+) -> TicketMessageOut:
     if for_customer:
         label = "You" if m.author_role == "customer" else "Support team"
     else:
@@ -232,10 +244,7 @@ def tickets(db: Database, actor: Cases, offset: Offset = 0, limit: Limit = 50) -
         )
         emails = _staff_emails(s, actor.tenant_id, {t.assignee_id for t in rows if t.assignee_id})
         ref = now()
-        return [
-            ticket_info(t, assignee_email=emails.get(t.assignee_id), at=ref)
-            for t in rows
-        ]
+        return [ticket_info(t, assignee_email=emails.get(t.assignee_id), at=ref) for t in rows]
 
 
 @router.patch("/operations/tickets/{tid}")
@@ -288,7 +297,12 @@ def update_ticket(db: Database, actor: Cases, tid: int, body: TicketChange) -> T
                 raise InvalidRequestError("Priority cannot be null.")
             t.priority = body.priority
             changed.append(f"priority={t.priority}")
-            if "sla_due_at" not in fields and not t.sla_manual and not reopened and t.status == "open":
+            if (
+                "sla_due_at" not in fields
+                and not t.sla_manual
+                and not reopened
+                and t.status == "open"
+            ):
                 t.sla_due_at = default_sla_due(t.priority, t.created_at)
         if reopened and "sla_due_at" not in fields:
             t.sla_due_at = default_sla_due(t.priority, now())
@@ -345,9 +359,7 @@ def list_ticket_messages(
             if for_customer
             else dict(
                 s.execute(
-                    select(User.id, User.email).where(
-                        User.id.in_({m.author_id for m in rows})
-                    )
+                    select(User.id, User.email).where(User.id.in_({m.author_id for m in rows}))
                 ).all()
             )
             if rows
@@ -361,7 +373,11 @@ def list_ticket_messages(
 
 @router.post("/tickets/{tid}/messages", status_code=201)
 def post_ticket_message(
-    db: Database, actor: Principal, tid: int, body: TicketMessageIn
+    db: Database,
+    actor: Principal,
+    tid: int,
+    body: TicketMessageIn,
+    idempotency_key: Annotated[str | None, Header(min_length=1, max_length=128)] = None,
 ) -> TicketMessageOut:
     require(actor, "tickets.read")
     if actor.role == "customer" and body.visibility == "internal":
@@ -370,12 +386,38 @@ def post_ticket_message(
     with transaction(db, write=True) as s:
         check_actor(s, actor, "tickets.read", True)
         t = s.scalar(
-            select(SupportTicket)
-            .filter_by(**actor.scope(), ticket_id=tid)
-            .with_for_update()
+            select(SupportTicket).filter_by(**actor.scope(), ticket_id=tid).with_for_update()
         )
         if not t:
             raise ResourceNotFoundError()
+        # The ticket row serializes retries. Persist only the message ID so
+        # replay uses current permissions and never caches private note text.
+        email = None if for_customer else s.scalar(select(User.email).filter_by(id=actor.user_id))
+        if idempotency_key:
+            key = dict(
+                tenant_id=t.tenant_id,
+                customer_id=t.customer_id,
+                operation="ticket.message",
+                key=sha256(f"{tid}:{actor.user_id}:{idempotency_key}".encode()).hexdigest(),
+            )
+            digest = sha256(body.model_dump_json().encode()).hexdigest()
+            previous = s.get(IdempotencyRecord, key)
+            if previous:
+                if previous.fingerprint != digest:
+                    raise IdempotencyConflictError()
+                saved = s.scalar(
+                    select(TicketMessage).filter_by(
+                        tenant_id=t.tenant_id,
+                        customer_id=t.customer_id,
+                        ticket_id=tid,
+                        author_id=actor.user_id,
+                        id=int(previous.response),
+                        visibility=body.visibility,
+                    )
+                )
+                if not saved:
+                    raise ResourceNotFoundError()
+                return _message_out(saved, author_email=email, for_customer=for_customer)
         ts = now()
         msg = TicketMessage(
             tenant_id=t.tenant_id,
@@ -398,7 +440,11 @@ def post_ticket_message(
             t.first_response_at = ts
         t.updated_at = ts
         s.flush()
-        reason = "internal" if body.visibility == "internal" else ("public:reopened" if reopened else "public")
+        reason = (
+            "internal"
+            if body.visibility == "internal"
+            else ("public:reopened" if reopened else "public")
+        )
         audit(
             s,
             "ticket.note" if body.visibility == "internal" else "ticket.reply",
@@ -408,7 +454,8 @@ def post_ticket_message(
             str(tid),
             reason=reason,
         )
-        email = None if for_customer else s.scalar(select(User.email).filter_by(id=actor.user_id))
+        if idempotency_key:
+            s.add(IdempotencyRecord(**key, fingerprint=digest, response=str(msg.id)))
         return _message_out(msg, author_email=email, for_customer=for_customer)
 
 

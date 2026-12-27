@@ -1253,6 +1253,23 @@ article img {
   background: var(--soft);
   border-radius: 14px 14px 3px 14px;
 }
+.refundActions {
+  margin-top: 12px;
+  min-height: 40px;
+}
+.refundRecovery {
+  padding: 14px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.refundRecovery p {
+  margin: 6px 0 12px;
+}
+.refundActions button {
+  min-height: 40px;
+}
 .links {
   margin-top: 10px;
   gap: 6px;
@@ -1282,6 +1299,15 @@ article img {
 }
 .composer small {
   font-size: 11px;
+}
+.refundHint {
+  margin-bottom: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.refundHint b {
+  color: var(--accent);
 }
 .composer button.primary {
   padding: 9px;

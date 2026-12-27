@@ -52,6 +52,10 @@ def read_task(run, task, policies):
         order = repo.order(oid)
         data = {"order_id": oid, "status": order.status}
         refs = [f"order.{oid}"]
+        if tool == "cancel":
+            payment = repo.payment(oid)
+            data["payment"] = payment.status
+            refs.append(f"payment.{payment.payment_id}")
         if tool == "details":
             data.update(
                 items=[item.name for item in repo.items(oid)],

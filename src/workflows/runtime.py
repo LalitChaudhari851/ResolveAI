@@ -9,7 +9,7 @@ from uuid import uuid4
 from langchain_core.messages import AIMessage, HumanMessage
 
 from src.core.exceptions import BusinessError, InvalidRequestError, OrchestrationError
-from src.services.chat import public_trace, safe_text
+from src.services.chat import public_trace, safe_reply, safe_text
 from src.tools import tool_scope
 from src.workflows import storage
 from src.workflows.graph import Runner
@@ -48,7 +48,11 @@ def present(state):
         ticket_id=state.get("ticket_id"),
         latency_ms=state["latency_ms"],
         remaining=state["remaining"],
-        pending=[
+        pending=[{"detail": state["loose_detail"]}]
+        if state.get("loose_detail")
+        else [state["refund_draft"]]
+        if state.get("refund_draft")
+        else [
             t
             for t in state["plan"]
             if not t["order_id"] and t["tool"] not in {"policy", "history", "escalate"}
@@ -86,7 +90,7 @@ def _execute(engine, identity, w, *, invoke=None, providers=None, policies=None,
                 orders.add(data["order_id"])
                 if data.get("payment_id"):
                     payments.add(data["payment_id"])
-        out = dict(raw, reply=safe_text(raw["reply"]), trace=public_trace(trace))
+        out = dict(raw, reply=safe_reply(raw["reply"]), trace=public_trace(trace))
         out.setdefault("status", "completed")
         out.setdefault("usage", {})
         saved = run.finish(out, orders, payments, raw.get("pending", []))
@@ -120,7 +124,16 @@ def _execute(engine, identity, w, *, invoke=None, providers=None, policies=None,
 
 
 def turn(
-    engine, identity, message, session_id=None, request_id=None, *, mode=None, limits=None, **kwargs
+    engine,
+    identity,
+    message,
+    session_id=None,
+    request_id=None,
+    *,
+    mode=None,
+    limits=None,
+    reply_to=None,
+    **kwargs,
 ):
     if not message.strip() or len(message) > 4000 or (session_id and len(session_id) > 128):
         raise InvalidRequestError()
@@ -132,6 +145,7 @@ def turn(
         request_id or uuid4().hex,
         limits or Limits.configured(),
         mode or os.getenv("RESOLVE_AGENT_MODE", "multi"),
+        reply_to=reply_to,
     )
     return _execute(engine, identity, w, **kwargs)
 

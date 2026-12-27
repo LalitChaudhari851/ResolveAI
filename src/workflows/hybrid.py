@@ -7,6 +7,7 @@ from pydantic import Field
 
 from src.workflows import evidence, prompts
 from src.workflows.planner import ASK, ID, rules
+from src.workflows.refund_clarification import normalize_refund
 from src.workflows.types import AGENTS, GLOBAL, TOPICS, WRITES, Plan, Strict, Task
 
 REFUND = re.compile(
@@ -46,7 +47,7 @@ def financial(run, state, text):
         return rules(run, state)
     if not re.search(r"\brefund\b", text):
         return None
-    match = REFUND.fullmatch(text)
+    match = REFUND.fullmatch(normalize_refund(text))
     if not match:
         if RISK.search(text) and re.search(r"\b(?:refund|issue|start|submit|request)\b.*\d", text):
             return Plan(tasks=[], question=EXACT)
@@ -62,7 +63,7 @@ def financial(run, state, text):
         if len(amount.split(".")[0]) > 12 or Decimal(amount) <= 0 or match["size"] == "full":
             return Plan(tasks=[], question=EXACT)
         command = Partial(order_id=order, amount=amount)
-    elif match["size"] == "partial":
+    elif match["size"] != "full":
         return Plan(tasks=[], question=EXACT)
     else:
         command = Full(order_id=order)

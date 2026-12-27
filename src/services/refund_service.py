@@ -31,6 +31,10 @@ CENT = Decimal("0.01")
 
 def _balance(repo, order, payment):
     if order.status != "delivered":
+        if order.status in {"placed", "shipped"} and payment.status == "paid":
+            raise RefundNotEligibleError(
+                "Only delivered orders are refund-eligible. Contact support for help before delivery."
+            )
         raise RefundNotEligibleError()
     refunds = repo.refunds(order.order_id)
     if any(r.status == "requested" for r in refunds) or payment.status == "refunded":

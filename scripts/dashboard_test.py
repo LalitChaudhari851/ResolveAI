@@ -67,14 +67,17 @@ def main():
         def proof():
             with transaction(db) as s:
 
-                def count(model):
-                    return len(s.scalars(select(model).filter_by(tenant_id=1, customer_id=1)).all())
+                def count(model, **filters):
+                    query = select(model).filter_by(tenant_id=1, customer_id=1, **filters)
+                    return len(s.scalars(query).all())
 
                 return dict(
                     refunds=len(s.scalars(select(Refund).filter_by(order_id=1001)).all()),
                     requests=count(ApprovalRequest),
                     events=count(AuditEvent),
-                    operations=count(IdempotencyRecord),
+                    operations=count(IdempotencyRecord, operation="refund.mock"),
+                    messages=count(IdempotencyRecord, operation="ticket.message"),
+                    total_operations=count(IdempotencyRecord),
                     refunded=str(s.scalar(select(Payment).filter_by(order_id=1001)).refunded),
                 )
 

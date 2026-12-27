@@ -30,10 +30,11 @@ from src.database.models import SupportTicket as T
 from src.database.models import Workflow as W
 from src.database.repositories import Repository
 from src.knowledge.service import authorized
-from src.operations_api import _message_out, _staff_emails, ticket_info
+from src.operations_api import _message_out, _staff_emails, ticket_info, visible_thread
 from src.protocol.registry import REGISTRY, SERVER
 from src.services.approval_policy import Forbidden
-from src.services.chat import safe_text
+from src.services.approvals import expire_due
+from src.services.chat import safe_reply, safe_text
 from src.services.refund_service import _balance
 from src.services.security import customer_identity, require
 
@@ -47,6 +48,7 @@ def focused(s, stmt):
 @router.get("/counts")
 def counts(db: Database, actor: Principal):
     require(actor, "reviews.read")
+    expire_due(db, actor)
     with transaction(db) as s:
         scope = actor.scope()
         result = dict(
@@ -154,12 +156,6 @@ def order(db: Database, actor: Principal, oid: int):
         )
 
 
-def visible_thread(column):
-    return column.not_in(
-        select(ThreadPreference.conversation_id).where(ThreadPreference.deleted_at.is_not(None))
-    )
-
-
 @router.get("/threads")
 def threads(
     db: Database, actor: Principal, search: str = Query("", max_length=80), offset: Offset = 0
@@ -226,18 +222,27 @@ def thread(db: Database, actor: Principal, sid: str, offset: Offset = 0):
         messages = []
         for m, w in s.execute(stmt.order_by(Message.id.desc()).limit(40).offset(offset)):
             out = w.output or {} if m.role == "assistant" else {}
+            # A failed edit can link to the original request but never becomes a
+            # confirmation prompt. The review endpoint checks current permissions.
+            recovery_id = None
+            if out and not out.get("approval_id") and (edit := w.settings.get("revision")):
+                recovery_id = s.scalar(
+                    select(A.id).filter_by(**actor.scope(), conversation_id=c.id, id=edit["id"])
+                )
             order = next(
                 (e.get("order_id") for e in out.get("events", []) if e.get("order_id")), None
             )
             messages.append(
                 dict(
                     role=m.role,
-                    text=safe_text(m.body),
+                    text=safe_reply(m.body) if m.role == "assistant" else safe_text(m.body),
                     date=m.created_at,
                     id=m.id,
                     workflow=w.id,
                     order=order,
                     approval=out.get("approval_id"),
+                    recovery_id=recovery_id,
+                    approval_status=out.get("approval_status"),
                     steps=steps(w) if out else [],
                     duration=out.get("latency_ms"),
                     status=w.status,
@@ -337,7 +342,11 @@ def case(db: Database, actor: Principal, tid: int):
         messages = []
         if t.workflow_ref:
             messages = [
-                dict(role=m.role, text=safe_text(m.body), date=m.created_at)
+                dict(
+                    role=m.role,
+                    text=safe_reply(m.body) if m.role == "assistant" else safe_text(m.body),
+                    date=m.created_at,
+                )
                 for m in s.scalars(
                     select(Message)
                     .filter_by(**scope, workflow_id=t.workflow_ref)
@@ -488,6 +497,7 @@ def activity(
 @router.get("/analytics")
 def analytics(db: Database, actor: Principal, days: int = Query(30, ge=1, le=365)):
     require(actor, "metrics")
+    expire_due(db, actor)
     start = now().replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=days - 1)
     series = {
         (start + timedelta(days=i)).date().isoformat(): dict(tickets=0, refunds=0)

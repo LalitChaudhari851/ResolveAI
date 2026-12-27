@@ -13,7 +13,8 @@ from src.database.models import ApprovalDecision, ApprovalEvent, Workflow, now
 from src.database.models import ApprovalRequest as A
 from src.database.repositories import Repository
 from src.services import approvals
-from src.services.approvals import find, owner, resume_review
+from src.services.approvals import expire_due as expire_due
+from src.services.approvals import find, owner
 from src.services.refund_service import _balance
 
 Status = Literal[
@@ -117,6 +118,7 @@ def queue(
             if search.isascii() and search.isdigit() and len(search) <= 9
             else A.id.startswith(search, autoescape=True)
         )
+    expire_due(engine, actor)
     with transaction(engine) as db:
         total = db.scalar(select(func.count()).select_from(stmt.subquery()))
         rows = db.scalars(
@@ -133,6 +135,7 @@ def queue(
 
 
 def detail(engine, actor, aid):
+    expire_due(engine, actor, aid=aid)
     with transaction(engine) as db:
         a = find(db, actor, aid)
         repo = Repository(db, owner(a))
@@ -175,6 +178,7 @@ def detail(engine, actor, aid):
 
 
 def history(engine, actor, aid):
+    expire_due(engine, actor, aid=aid)
     with transaction(engine) as db:
         a = find(db, actor, aid)
         return [
@@ -188,6 +192,7 @@ def history(engine, actor, aid):
 
 
 def metrics(engine, actor):
+    expire_due(engine, actor)
     with transaction(engine) as db:
         stmt = select(A, ApprovalDecision).outerjoin(
             ApprovalDecision, A.id == ApprovalDecision.approval_id
@@ -216,18 +221,3 @@ def metrics(engine, actor):
             average_seconds=sum(times) / len(times) if times else None,
             values=values,
         )
-
-
-def expire_due(engine, actor):
-    with transaction(engine) as db:
-        ids = list(
-            db.scalars(
-                select(A.id)
-                .filter_by(**actor.scope())
-                .where(A.status.in_(["PENDING", "APPROVED"]), A.expires_at <= approvals.now())
-                .limit(100)
-            )
-        )
-    for aid in ids:
-        resume_review(engine, actor, aid)
-    return len(ids)

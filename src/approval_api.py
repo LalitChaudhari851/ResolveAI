@@ -34,6 +34,29 @@ class Decision(BaseModel):
     reason: str = Field(min_length=1, max_length=300)
 
 
+class ChatReply(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
+    session_id: str = Field(min_length=1, max_length=128)
+    version: int = Field(ge=1)
+    answer: Literal["yes", "no"]
+
+
+@router.post("/{approval_id}/reply", response_model=Detail)
+def reply(approval_id: str, body: ChatReply, db: Database, actor: Principal):
+    """Resolve a direct reply to a specific refund prompt through the normal decision path."""
+    action = "confirm" if body.answer == "yes" else "cancel"
+    decide_and_resume(
+        db,
+        actor,
+        approval_id,
+        action,
+        body.version,
+        f"Customer replied {body.answer} to the refund request in chat.",
+        chat_session=body.session_id,
+    )
+    return detail(db, actor, approval_id)
+
+
 @router.get("", response_model=Page)
 def approvals(
     db: Database,

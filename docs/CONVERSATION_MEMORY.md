@@ -49,3 +49,21 @@ Restart the server on the same database between calls to exercise persistence. T
 ## Data handling
 
 Filtering covers common credentials, bearer tokens, URLs, emails, phone and long card-like numbers, PIN and CVV patterns. Never enter real customer or payment data. Free-form text can retain personal information. No encryption layer, automated message expiry, erasure process, authentication or per-user browser isolation is provided. All local clients share one synthetic identity. Keep the application on loopback. Phase 2 process-local memory has no automatic import.
+
+## Phase 9 refund conversations
+
+The dashboard includes the displayed assistant workflow ID as `reply_to` on subsequent turns. The API checks the latest message under the conversation lock. A stale reply gets HTTP 409. A replay of the original request ID and payload returns its stored result. The workflow ID does not confer access.
+
+An unfinished refund stores its known order and USD amount in the scoped conversation. For example, start with “I want a refund for order 1001”, then send “ten dollars”. An API client that omits the prompt ID for an amount-only answer gets a summary and can say “prepare” without repeating either detail. A proposal still requires the usual separate decision. “Cancel it” discards an unfinished draft. The existing approval reply endpoint handles yes and no on a proposal.
+
+“Make it fifteen” and “use order 1006 instead” apply to the current prompt. The service rechecks the proposed order and payment, cancels the old request and creates a new one in one transaction. Failure leaves the original request unchanged by the edit. Its details page shows the current status. A successful replacement needs a new decision.
+
+“It” uses a single current reference. “My other order” requires exactly one other previously verified order in this thread. The parser accepts a limited set of English phrases and USD amounts. Ambiguous choices trigger clarification. New conversations start without inherited references.
+
+### Refund clarification and recovery
+
+“Refund order 1001” now checks eligibility and asks for the refund size. “Full” requests the remaining balance for review. “Partial” asks for an exact amount. A reason such as damage or suspected fraud does not select a size. Dispute flags survive clarification. Tests that intentionally start with a full proposal now use “Full refund order 1001”. Historical evaluation examples and previously reported scores are unchanged.
+
+A lone amount or order number prompts for an operation without opening a ticket. A conflicting order number paired with one exact amount keeps that amount while the customer selects the order. Conflicting amounts need clarification. A client without the displayed prompt ID must review the summary before preparing a request from an ambiguous selection.
+
+The dashboard recognizes standalone replies such as “Yes, that sounds good”, “Sure, please proceed with the refund” and “No, I’ve changed my mind”. A bare “okay”, a condition or a mixed instruction cannot confirm a proposal. The server checks the latest approval, role and version. A failed edit links to the original request with its current status and an explicit cancellation option where permitted. That link is never a new confirmation prompt.

@@ -14,13 +14,14 @@ from src.database.models import now
 from src.knowledge.service import Fixture, RetrievalError, provider
 from src.protocol.registry import ServiceError, read
 from src.services import approvals
-from src.services.approval_policy import ReviewRequired
+from src.services.approval_policy import Actor, ReviewRequired
 from src.services.security import check_tool
 from src.workflows import specialists
 from src.workflows.checkpoint import ScopedSaver
 from src.workflows.planner import rules, supervise
 from src.workflows.progress import stage
-from src.workflows.types import WRITES, Plan, Result, State, Task
+from src.workflows.refund_clarification import STOP, clean, reason_category
+from src.workflows.types import WRITES, Plan, RefundDraft, Result, State, Task
 from src.workflows.verification import verify
 
 logger = logging.getLogger("support_agent.workflow")
@@ -56,7 +57,17 @@ class Runner:
     def supervisor(self, s: State):
         stage.get()("supervisor")
         plan = None
-        if self.extended and self.run.principal.user_id:
+        if cancel := self.run.w.settings.get("cancel_prompt"):
+            result = approvals.decide_and_resume(
+                self.run.engine,
+                Actor.customer(self.run.principal),
+                cancel["id"],
+                "cancel",
+                cancel["version"],
+                "Customer cancelled the refund in chat.",
+            )
+            plan = Plan(tasks=[], question=f"Refund {result.status.lower()}. No refund was issued.")
+        elif self.extended and self.run.principal.user_id:
             from src.knowledge.planning import plan_policy
 
             plan = plan_policy(self.run, s)
@@ -68,7 +79,7 @@ class Runner:
                     else "MULTI_INTENT_PLANNING"
                     if len(plan.tasks) > 1
                     else "DIRECT_READ",
-                    "reason": "policy_scope",
+                    "reason": "cancel_refund" if cancel else "policy_scope",
                 },
                 {},
                 None,
@@ -81,6 +92,9 @@ class Runner:
             intents=[t.tool for t in plan.tasks],
             status="executing",
             question=plan.question,
+            refund_choice=plan.refund_choice,
+            loose_detail=plan.loose_detail,
+            refund_draft=plan.refund_draft.model_dump() if plan.refund_draft else None,
             model=meta,
             usage=usage,
             error=error,
@@ -231,6 +245,10 @@ class Runner:
                 status="blocked",
             )
         if s["question"]:
+            if self.run.w.settings.get("cancel_prompt") or (
+                s.get("awaiting_refund") and STOP.fullmatch(clean(s["message"]))
+            ):
+                return dict(reply=s["question"], status="completed")
             return dict(reply=s["question"], status="clarify")
         results = [Result.model_validate(r) for r in s["results"]]
         tasks = [Task.model_validate(t) for t in s["plan"]]
@@ -247,6 +265,17 @@ class Runner:
             )
         results.sort(key=lambda r: r.index)
         reply = verify(tasks, results)
+        if s.get("refund_choice") and results[0].status == "ok" and results[0].data.get("eligible"):
+            order = tasks[0].order_id
+            question = f'Would you like a full or partial refund for order {order}? Reply "full" or give an exact USD amount.'
+            return dict(
+                status="clarify",
+                question=question,
+                reply=f"{reply} {question}",
+                refund_draft=RefundDraft(
+                    refund_order=order, reason=reason_category(s["message"])
+                ).model_dump(),
+            )
         if s["model"].get("version") == "v3":
             from src.workflows.verification import render
 
@@ -286,6 +315,8 @@ class Runner:
         ):
             reply = compose(self.run, provider, results, reply, issue)
             model, usage = provider.trace()
+        if s.get("revision") and not any(r.data.get("approval_id") for r in results):
+            reply += " I couldn't replace the earlier request. Check its status in Refund requests."
         return dict(
             model=model,
             usage=usage,
@@ -379,7 +410,10 @@ class Runner:
             )
             reply = f"Order {a.order_id}: synthetic refund #{a.refund_id} completed for {a.amount:.2f} {a.currency}."
         else:
-            reply = f"Order {a.order_id}: refund {a.status.lower().replace('_', ' ')}. {a.outcome}. No refund was issued."
+            outcome = a.outcome.strip()
+            if not outcome.endswith((".", "!", "?")):
+                outcome += "."
+            reply = f"Order {a.order_id}: refund {a.status.lower().replace('_', ' ')}. {outcome} No refund was issued."
         duration = round((perf_counter() - start) * 1000, 2)
         event = dict(
             agent="refund",
@@ -430,6 +464,11 @@ class Runner:
         state = graph.invoke(None if saved else self.run.initial(), config, durability="sync")
         if state and state.get("__interrupt__"):
             aid = state["approval_id"]
+            if revision := self.run.w.settings.get("revision"):
+                # Reconcile the old interrupt only after both database changes committed.
+                approvals.resume_review(
+                    self.run.engine, Actor.customer(self.run.principal), revision["id"]
+                )
             if approvals.bind_interrupt(self.run, aid) == "PENDING":
                 state.update(status="waiting", approval_status="PENDING")
             else:

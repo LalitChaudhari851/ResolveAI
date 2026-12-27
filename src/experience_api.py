@@ -17,6 +17,7 @@ from src.database.models import (
     Workflow,
     now,
 )
+from src.services.approvals import expire_due
 from src.services.chat import safe_text
 from src.services.security import audit, check_actor, require
 
@@ -112,6 +113,7 @@ def recent(s, actor):
 @router.get("/notifications")
 def notifications(db: Database, actor: Principal):
     require(actor, "tickets.read")
+    expire_due(db, actor)
     with transaction(db) as s:
         events = recent(s, actor)
         seen = set(

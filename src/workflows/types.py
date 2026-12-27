@@ -129,12 +129,33 @@ class Task(Choice):
         return self
 
 
+class RefundDraft(Strict):
+    refund_order: int | None = Field(default=None, gt=0, le=999999999)
+    refund_amount: str | None = Field(default=None, pattern=r"^[0-9]{1,12}\.[0-9]{2}$")
+    reason: Literal["damage", "dispute"] | None = None
+    choosing_order: bool = False
+
+
 class Plan(Strict):
     tasks: list[Task] = Field(max_length=12)
     question: str | None = None
+    refund_draft: RefundDraft | None = None
+    refund_choice: bool = False
+    loose_detail: dict | None = None
 
     @model_validator(mode="after")
     def validate_plan(self):
+        if self.refund_choice and (
+            self.question
+            or not self.tasks
+            or self.tasks[0].tool != "eligibility"
+            or any(t.tool in WRITES for t in self.tasks)
+        ):
+            raise ValueError("a refund choice requires read-only eligibility")
+        if self.loose_detail and (self.tasks or not self.question or self.refund_draft):
+            raise ValueError("a detail alone cannot perform actions")
+        if self.refund_draft is not None and (self.tasks or not self.question):
+            raise ValueError("refund clarification cannot perform actions")
         seen = set()
         for i, t in enumerate(self.tasks):
             signature = (t.tool, t.order_id, t.topic)
@@ -186,6 +207,15 @@ class State(TypedDict, total=False):
     history: list[dict]
     last_order: int | None
     awaiting: list[dict]
+    awaiting_refund: dict | None
+    refund_draft: dict | None
+    loose_detail: dict | None
+    awaiting_detail: dict | None
+    refund_choice: bool
+    reply_bound: bool
+    other_order: int | None
+    single_order: int | None
+    revision: dict | None
     plan: list[dict]
     intents: list[str]
     pending: list[int]

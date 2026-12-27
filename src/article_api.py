@@ -3,7 +3,7 @@
 from typing import Literal
 from uuid import uuid4
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from pydantic import Field
 from sqlalchemy import select
 
@@ -35,13 +35,20 @@ def view(v):
 
 @router.get("")
 def articles(
-    db: Database, actor: Principal, manage: bool = False, offset: Offset = 0, limit: Limit = 25
+    db: Database,
+    actor: Principal,
+    manage: bool = False,
+    offset: Offset = 0,
+    limit: Limit = 25,
+    search: str = Query("", max_length=200),
 ):
     sec.require(actor, "knowledge.manage" if manage else "account")
     with transaction(db) as s:
         stmt = select(V).filter_by(tenant_id=actor.tenant_id)
         if not manage:
             stmt = stmt.filter_by(stage="published")
+        if term := search.strip():
+            stmt = stmt.where((V.title + " " + V.body).icontains(term, autoescape=True))
         return [
             view(v)
             for v in s.scalars(

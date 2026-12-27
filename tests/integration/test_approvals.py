@@ -31,7 +31,7 @@ manager = Actor(1, "manager")
 customer = Actor(1, "customer", 1)
 
 
-def propose(db, owner, text="Refund order 1001"):
+def propose(db, owner, text="Full refund order 1001"):
     result = turn(db, owner, text)
     assert result["status"] == "waiting" and result["approval_status"] == "PENDING"
     return result["approval_id"]
@@ -69,14 +69,14 @@ def verify(db, owner, aid, status, amount="0.00"):
 
 
 def test_durable_wait_restart_and_customer_receipt(db, owner):
-    r = turn(db, owner, "Refund order 1001", request_id="durable")
+    r = turn(db, owner, "Full refund order 1001", request_id="durable")
     aid = r["approval_id"]
     with Session(db) as s:
         a = s.get(A, aid)
         assert s.get(Snapshot, a.checkpoint_id).workflow_id == r["workflow_id"]
         assert not Repository(s, owner).refunds(1001)
     db.dispose()
-    assert turn(db, owner, "Refund order 1001", request_id="durable") == r
+    assert turn(db, owner, "Full refund order 1001", request_id="durable") == r
     assert recover(db, owner, r["workflow_id"]) == r
     assert "PENDING" in turn(db, owner, "Refund status for 1001", r["session_id"])["reply"]
     assert queue(db, staff, "PENDING").total == 1
@@ -121,7 +121,7 @@ def test_manager_threshold(db, owner):
     with Session(db) as s, s.begin():
         order = Repository(s, owner).order(1002)
         order.status = "delivered"
-    aid = propose(db, owner, "Refund order 1002")
+    aid = propose(db, owner, "Full refund order 1002")
     with pytest.raises(Forbidden):
         approve(db, aid)
     assert decide(db, aid, manager).status == "COMPLETED"
@@ -204,7 +204,7 @@ def test_expiry_during_pause(db, owner, monkeypatch, approved):
 
 
 def test_wait_excluded_from_execution_budget(db, owner):
-    r = turn(db, owner, "Refund order 1001", limits=Limits(seconds=30))
+    r = turn(db, owner, "Full refund order 1001", limits=Limits(seconds=30))
     with Session(db) as s, s.begin():
         w = s.get(Workflow, r["workflow_id"])
         w.deadline -= timedelta(hours=3)

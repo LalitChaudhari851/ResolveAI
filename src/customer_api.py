@@ -24,6 +24,7 @@ from src.database.models import IdempotencyRecord, SupportTicket, TicketMessage,
 from src.database.repositories import Repository
 from src.services import security
 from src.services.chat import safe_text
+from src.services.commerce import cancellation_eligible
 
 router = APIRouter(prefix="/v1", tags=["Customer requests"])
 
@@ -161,8 +162,10 @@ def cancel(order_id: int, actor: Principal, db: Database):
         order = repo.order(order_id, lock=True)
         payment = repo.payment(order_id, lock=True)
         if payment.status not in {"pending", "failed"}:
+            if order.status in {"placed", "shipped"}:
+                raise BusinessError("Payment captured. Contact support for help before delivery.")
             raise BusinessError("Payment captured. Use the refund request flow.")
-        if order.status == "placed":
+        if cancellation_eligible(order.status, payment.status):
             order.status = "cancelled"
             security.audit(
                 s, "order.cancelled", actor.tenant_id, actor.user_id, "order", str(order_id)

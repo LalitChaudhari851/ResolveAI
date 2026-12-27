@@ -24,10 +24,10 @@ from src.knowledge.service import (
 )
 from src.services import security
 from src.services.approval_policy import Actor, Forbidden
+from src.services.commerce import cancellation_eligible
 from src.tools import _FAQ
 from src.workflows import specialists
 from src.workflows.types import Task
-from src.workflows.verification import cancellation_eligible
 
 SERVER = "resolveai-reads"
 NAMES = dict(
@@ -243,6 +243,7 @@ def verify_reply(name, args, raw, actor=None):
             required = {
                 "history": ["orders"],
                 "details": ["status", "amount", "currency", "date", "items"],
+                "cancel": ["status", "payment", "cancellable"],
                 "payment": ["payment", "currency", "amount"],
                 "reconcile": ["payment"],
                 "eligibility": ["eligible"],
@@ -259,7 +260,9 @@ def verify_reply(name, args, raw, actor=None):
             }
             if not set(required.get(op or name, ["status"])).issubset(data):
                 raise ValueError()
-            if op == "cancel" and data.get("cancellable") != cancellation_eligible(data["status"]):
+            if op == "cancel" and data["cancellable"] != cancellation_eligible(
+                data["status"], data["payment"]
+            ):
                 raise ValueError()
             if data.get("eligible") and "available" not in data:
                 raise ValueError()
@@ -376,7 +379,7 @@ def execute(engine, identity, name, args, correlation, backend=None):
         elif op:
             data, refs, status = specialists.read_task(run, Task(tool=op, **args), None)
             if op == "cancel":
-                data["cancellable"] = cancellation_eligible(data["status"])
+                data["cancellable"] = cancellation_eligible(data["status"], data["payment"])
         elif name == "check_knowledge_health":
             data, refs = {"healthy": backend.check_health()}, ["provider.health"]
         elif name in {"retrieve_policy_evidence", "get_authorized_source_metadata"}:

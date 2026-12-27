@@ -86,7 +86,7 @@ def test_resume_race(db, owner):
 
 
 def test_multiple_proposals_one_active_amount(db, owner):
-    results = race([lambda: turn(db, owner, "Refund order 1001")] * 4)
+    results = race([lambda: turn(db, owner, "Full refund order 1001")] * 4)
     assert sum(bool(r["approval_id"]) for r in results) == 1
     with Session(db) as s:
         assert s.scalars(select(A)).one().status == "PENDING"

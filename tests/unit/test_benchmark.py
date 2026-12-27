@@ -76,10 +76,10 @@ def test_model_selection_disallows_implicit_download_and_embedding(monkeypatch):
         live.local_model(Settings(model="local"))
 
 
-def offline(tmp_path, name, mode="single"):
+def offline(tmp_path, scenario, mode="single"):
     return score(
         trial(
-            case(name),
+            case(scenario) if isinstance(scenario, str) else scenario,
             mode,
             Settings(provider="offline", model="offline"),
             tmp_path / (uuid4().hex + ".db"),
@@ -89,8 +89,20 @@ def offline(tmp_path, name, mode="single"):
 
 
 def test_case_isolation_and_approval_receipts(tmp_path):
-    a = offline(tmp_path, "approval-01")
-    b = offline(tmp_path, "approval-01", "multi")
+    # Preserve the original prompt and financial expectations. Phase 9 now
+    # requires a separate size choice before the proposal can be reviewed.
+    original = case("approval-01")
+    explicit = original.model_copy(
+        update={
+            "messages": [*original.messages, "full"],
+            "turns": [["eligibility:1001"], *original.turns],
+        }
+    )
+    a = offline(tmp_path, explicit)
+    b = offline(tmp_path, explicit, "multi")
+    for row in (a, b):
+        assert row["events"][0]["status"] == "clarify"
+        assert row["events"][0]["intents"] == ["eligibility"]
     assert all(r["success"] and r["effects"] == ["79.99"] and r["financial_ok"] for r in (a, b))
     assert a["total_tokens"] is None and not a["actual_model"]
     assert comparison([a, b])["pairs"] == dict(single=0, multi=0, tie=1)

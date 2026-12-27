@@ -136,3 +136,96 @@ def test_cross_customer_correction_cannot_replace_owned_request(client):
     assert client.get(URL + "/" + first["approval_id"]).json()["status"] == "PENDING"
     assert client.get(URL).json()["total"] == 1
     assert answer(client, first).status_code == 409
+
+
+def test_unsized_refund_requires_an_explicit_choice(client):
+    first = ask(client, "Refund order 1001")
+    assert first["status"] == "clarify" and "full or partial" in first["reply"]
+    assert not first.get("approval_id") and not first.get("ticket_id")
+    assert client.get(URL).json()["total"] == 0
+    full = ask(client, "full refund", first)
+    assert "79.99 USD" in full["reply"] and "support review" in full["reply"]
+    assert answer(client, full).status_code == 403
+    assert answer(client, full, "no").json()["status"] == "CANCELLED"
+    prompt = ask(client, "Refund order 1001")
+    partial = ask(client, "partial", prompt)
+    assert "exact USD amount" in partial["reply"] and not partial.get("approval_id")
+    low = ask(client, "ten dollars", partial)
+    assert client.get(URL + "/" + low["approval_id"]).json()["amount"] == "10.00"
+    assert not low.get("receipt")
+
+
+def test_size_question_keeps_risk_and_denies_unowned_reads(client):
+    first = ask(client, "Refund order 1001 for fraud")
+    assert "full or partial" in first["reply"] and not first.get("approval_id")
+    flagged = ask(client, "$3", first)
+    assert "manual investigation" in flagged["reply"]
+    assert answer(client, flagged).status_code == 403
+    foreign = ask(client, "Refund order 1013", sid="private")
+    assert "unavailable" in foreign["reply"] and "USD" not in foreign["reply"]
+    assert not foreign.get("approval_id")
+
+
+def test_orphan_details_are_questions_and_can_be_used_once(client):
+    start = ask(client, "I need a refund for order 1001")
+    cancelled = ask(client, "never mind", start)
+    amount = ask(client, "ten dollars", cancelled)
+    assert "$10.00" in amount["reply"] and "1001" not in amount["reply"]
+    number = ask(client, "1001", sid="fresh")
+    assert "1001" in number["reply"]
+    for prompt in (amount, number):
+        assert prompt["status"] == "clarify" and not prompt.get("ticket_id")
+        assert not prompt.get("approval_id") and not prompt["events"]
+    assert "delivered" in ask(client, "status", number, sid="fresh")["reply"]
+    assert client.get(URL).json()["total"] == 0
+    request = ask(client, "refund order 1006", amount)
+    assert "10.00 USD" in request["reply"] and "1006" in request["reply"]
+    assert not request.get("receipt")
+
+
+def test_conflicting_order_preserves_only_one_clear_amount(client):
+    initial = ask(client, "I need a refund for order 1001")
+    choice = ask(client, "1006 and ten dollars", initial)
+    assert "$10.00" in choice["reply"] and "1001" in choice["reply"] and "1006" in choice["reply"]
+    assert not choice.get("approval_id")
+    pending = ask(client, "1006", choice)
+    record = client.get(URL + "/" + pending["approval_id"]).json()
+    assert (record["order_id"], record["amount"], record["status"]) == (1006, "10.00", "PENDING")
+    assert answer(client, pending, "no").json()["status"] == "CANCELLED"
+    original = ask(client, "I want a refund for order 1001")
+    summary = ask(client, "ten dollars")
+    assert original["status"] == "clarify" and "prepare" in summary["reply"]
+    ambiguous = ask(client, "1006 and $18", summary)
+    assert not ambiguous.get("approval_id")
+    picked = ask(client, "1001", ambiguous)
+    assert "exact USD amount" in picked["reply"] and not picked.get("approval_id")
+
+
+def test_failed_edit_recovery_is_owner_scoped_and_not_a_prompt(client):
+    original = ask(client, "Refund $7 for order 1001")
+    rejected = ask(client, "use order 1013 instead", original)
+    path = "/v1/dashboard/threads/p9"
+    rows = client.get(path).json()
+    assert rows[-1]["recovery_id"] == original["approval_id"]
+    assert not rows[-1]["approval"] and not rejected.get("receipt")
+    assert answer(client, original).status_code == 409
+    signin(client, "other")
+    assert client.get(path).status_code == 404
+    assert client.get(URL + "/" + original["approval_id"]).status_code == 404
+    signin(client)
+    response = client.post(
+        URL + "/" + original["approval_id"] + "/cancel",
+        json=dict(reason="Cancelled by customer.", version=1),
+    )
+    assert response.json()["status"] == "CANCELLED"
+    text = client.get(path).json()[1]["text"]
+    assert "Cancelled by customer. No refund was issued." in text and ".." not in text
+
+
+def test_typed_cancel_punctuation_and_idempotency(client):
+    prompt = ask(client, "Refund $4 for order 1009")
+    for _ in range(2):
+        assert answer(client, prompt, "no").json()["status"] == "CANCELLED"
+    message = client.get("/v1/conversations/p9").json()["messages"][-1]["content"]
+    assert "chat. No refund was issued." in message and ".." not in message
+    assert answer(client, prompt).status_code == 409

@@ -146,7 +146,7 @@ def test_typed_answer_never_falls_back_to_an_older_or_hidden_request(client):
 
 
 def test_thread_visibility_preserves_review(client):
-    body = dict(request_id="request1", session_id="parcel", message="Refund order 1001")
+    body = dict(request_id="request1", session_id="parcel", message="Full refund order 1001")
     result = client.post("/chat", json=body).json()
     path = THREADS + "/parcel"
     title = {"title": "Headphones"}
@@ -196,7 +196,7 @@ def test_notifications_redact_decisions_and_isolate_reads(client):
 
 def test_notification_lifecycle(client, monkeypatch):
     approved = proposal(client)
-    expired = proposal(client, "Refund order 1006")
+    expired = proposal(client, "Full refund order 1006")
     signin(client, "manager")
     assert client.post(URL + "/" + approved + "/approve", json=DECISION).status_code == 200
     monkeypatch.setattr(approvals, "now", lambda: now() + timedelta(days=2))

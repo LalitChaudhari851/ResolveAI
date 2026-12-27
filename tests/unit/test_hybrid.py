@@ -76,7 +76,7 @@ def test_exact_command_and_amount_normalization():
         ("Please refund order #3456 for twenty-five dollars.", "25.00"),
         ("Refund ten dollars for order 3456", "10.00"),
         ("Refund order 3456 for $10.55", "10.55"),
-        ("Refund order 3456 due to defect", None),
+        ("Full refund order 3456 due to defect", None),
     ]:
         plan, meta, usage, error = result(message)
         assert not error and not usage and meta["route"] == "DETERMINISTIC_COMMAND"

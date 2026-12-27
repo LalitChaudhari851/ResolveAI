@@ -92,7 +92,7 @@ test("authenticated support and settlement across isolated sessions", async ({
   await expect(c.locator(".bot").last()).toContainText("return-t0-v2");
   await c.getByTitle("Execution details").click();
   await inspect(c, "assistant");
-  await send("Refund order 1001 for damage.");
+  await send("Full refund order 1001 for damage.");
   await expect(c.locator(".bot").last()).toContainText(
     "Waiting for support review",
   );

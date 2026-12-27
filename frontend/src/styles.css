@@ -1257,6 +1257,16 @@ article img {
   margin-top: 12px;
   min-height: 40px;
 }
+.refundRecovery {
+  padding: 14px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.refundRecovery p {
+  margin: 6px 0 12px;
+}
 .refundActions button {
   min-height: 40px;
 }

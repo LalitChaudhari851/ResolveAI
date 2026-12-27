@@ -20,8 +20,8 @@ from src.workflows import specialists
 from src.workflows.checkpoint import ScopedSaver
 from src.workflows.planner import rules, supervise
 from src.workflows.progress import stage
-from src.workflows.refund_clarification import STOP, clean
-from src.workflows.types import WRITES, Plan, Result, State, Task
+from src.workflows.refund_clarification import STOP, clean, reason_category
+from src.workflows.types import WRITES, Plan, RefundDraft, Result, State, Task
 from src.workflows.verification import verify
 
 logger = logging.getLogger("support_agent.workflow")
@@ -92,6 +92,8 @@ class Runner:
             intents=[t.tool for t in plan.tasks],
             status="executing",
             question=plan.question,
+            refund_choice=plan.refund_choice,
+            loose_detail=plan.loose_detail,
             refund_draft=plan.refund_draft.model_dump() if plan.refund_draft else None,
             model=meta,
             usage=usage,
@@ -263,6 +265,17 @@ class Runner:
             )
         results.sort(key=lambda r: r.index)
         reply = verify(tasks, results)
+        if s.get("refund_choice") and results[0].status == "ok" and results[0].data.get("eligible"):
+            order = tasks[0].order_id
+            question = f'Would you like a full or partial refund for order {order}? Reply "full" or give an exact USD amount.'
+            return dict(
+                status="clarify",
+                question=question,
+                reply=f"{reply} {question}",
+                refund_draft=RefundDraft(
+                    refund_order=order, reason=reason_category(s["message"])
+                ).model_dump(),
+            )
         if s["model"].get("version") == "v3":
             from src.workflows.verification import render
 
@@ -397,7 +410,10 @@ class Runner:
             )
             reply = f"Order {a.order_id}: synthetic refund #{a.refund_id} completed for {a.amount:.2f} {a.currency}."
         else:
-            reply = f"Order {a.order_id}: refund {a.status.lower().replace('_', ' ')}. {a.outcome}. No refund was issued."
+            outcome = a.outcome.strip()
+            if not outcome.endswith((".", "!", "?")):
+                outcome += "."
+            reply = f"Order {a.order_id}: refund {a.status.lower().replace('_', ' ')}. {outcome} No refund was issued."
         duration = round((perf_counter() - start) * 1000, 2)
         event = dict(
             agent="refund",

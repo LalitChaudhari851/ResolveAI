@@ -233,6 +233,94 @@ test("chat remembers the order and replaces the proposal before a decision", asy
   await expect(page.getByText(/No current refund prompt/)).toBeVisible();
 });
 
+test("refund size, stray details and conflicting orders keep only explicit choices", async ({
+  page,
+}) => {
+  await customer(page);
+  await page.goto("/assistant");
+  const input = page.getByLabel("Message", { exact: true });
+  const latest = page.locator(".bot").last();
+  async function ask(text: string, expected: string) {
+    await input.fill(text);
+    await input.press("Enter");
+    await expect(latest).toContainText(expected);
+  }
+  await ask("Refund order 1006", "full or partial");
+  await expect(page.locator(".refundHint")).toHaveCount(0);
+  await ask(
+    "partial",
+    "What exact USD amount should I request for order 1006?",
+  );
+  await ask("Never mind", "draft cancelled");
+  await ask("ten dollars", "What would you like to do with $10.00");
+  await expect(latest).not.toContainText("Support ticket");
+  await page.getByRole("button", { name: "New conversation" }).click();
+  await ask("1001", "What would you like to do with order 1001");
+  await ask("I want a refund for order 1001", "exact USD amount");
+  await ask(
+    "1006 and two dollars",
+    "Which order should I use for the $2.00 refund?",
+  );
+  await ask("1006", "refund requested for 2.00 USD");
+  await expect(latest).toContainText("Order 1006");
+  await expect(page.locator(".refundHint")).toContainText("Reply yes");
+  await ask("No, I’ve changed my mind.", "No refund was issued");
+  await expect(latest).not.toContainText("..");
+});
+
+test("a failed correction links to the original request without accepting a stale yes", async ({
+  page,
+}) => {
+  await customer(page);
+  await page.goto("/assistant");
+  const input = page.getByLabel("Message", { exact: true });
+  const send = async (text: string) => {
+    await input.fill(text);
+    await input.press("Enter");
+  };
+  await send("Refund $1 for order 1006");
+  await expect(page.locator(".refundHint")).toContainText("Reply yes");
+  await send("use order 1013 instead");
+  const panel = page.getByRole("group", {
+    name: "Original refund for order #1006",
+  });
+  await expect(panel).toContainText("$1.00");
+  await expect(
+    panel.getByRole("link", { name: "View original request" }),
+  ).toHaveAttribute("href", /approvals\?id=/);
+  await expect(panel.getByRole("button", { name: /Confirm/ })).toHaveCount(0);
+  await send("Yes, that sounds good");
+  await expect(page.getByText(/No current refund prompt/)).toBeVisible();
+  await panel.getByRole("button", { name: "Cancel original request" }).click();
+  await expect(panel.locator(".badge")).toContainText("Cancelled");
+  await page.reload();
+  await expect(panel.locator(".badge")).toContainText("Cancelled");
+  await expect(panel.getByRole("button")).toHaveCount(0);
+});
+
+test("a qualified answer stays pending and a clear natural reply confirms once", async ({
+  page,
+}) => {
+  await customer(page);
+  await page.goto("/assistant");
+  const input = page.getByLabel("Message", { exact: true });
+  const send = async (text: string) => {
+    await input.fill(text);
+    await input.press("Enter");
+  };
+  await send("Refund $1.25 for order 1006");
+  await expect(page.locator(".refundHint")).toContainText("Reply yes");
+  await send("Sure, but only if it is free");
+  await expect(page.getByText(/No action taken/)).toBeVisible();
+  await expect(page.locator(".refundHint")).toBeVisible();
+  await send("Sure, please proceed with the refund.");
+  await expect(page.locator(".bot").last()).toContainText(
+    "completed for 1.25 USD",
+  );
+  await send("Yes, that sounds good");
+  await expect(page.getByText(/No current refund prompt/)).toBeVisible();
+});
+
 test("knowledge search sends literal text and resets pagination", async ({
   page,
 }) => {

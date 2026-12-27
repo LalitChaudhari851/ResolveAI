@@ -38,6 +38,7 @@ from src.services import security
 from src.services.approval_policy import Actor, Policy, ReviewRequired, authorize, demo_enabled
 from src.services.chat import safe_text
 from src.services.refund_service import _balance, apply_locked
+from src.workflows.refund_clarification import reason_category
 
 ALLOWED = {
     "PENDING": {"APPROVED", "REJECTED", "CANCELLED", "EXPIRED"},
@@ -217,11 +218,10 @@ def create_approval_request(run, cmd: RefundRequest):
             message = db.scalar(
                 select(Message.body).filter_by(**run.owner, workflow_id=w.id, role="user")
             )
-            if re.search(
-                r"fraud|dispute|duplicate|twice|suspicious|unauthori[sz]ed", message, re.I
-            ):
+            categories = {reason_category(message), w.settings.get("refund_reason")}
+            if "dispute" in categories:
                 reason = "Dispute reported by customer"
-            elif re.search(r"damage|broken", message, re.I):
+            elif "damage" in categories:
                 reason = "Damage reported by customer"
         level, risk = policy.classify(
             cumulative(db, policy, payment, amount),

@@ -205,6 +205,9 @@ def rules(run, state):
         check = add("eligibility", order)
         if policy_suffix:
             add("policy", topic="return")
+        if not amount and proposal["size"] != "full":
+            # Eligibility is a read. A reason alone is never consent to the full balance.
+            return Plan(tasks=tasks, refund_choice=True)
         add("propose", order, amount=amount, after=[check])
         return Plan(tasks=tasks)
     pay = re.fullmatch(
@@ -315,7 +318,7 @@ def supervise(run, state, providers, force_model=False):
                 return clarification, {}, {}, None
             if re.search(r"\brefund\b", state["message"], re.I):
                 check = rules(run, state)
-                if check and check.refund_draft:
+                if check and (check.refund_draft or check.refund_choice):
                     return check, {}, {}, None
             if providers[0].settings.version == "v3":
                 from src.workflows.hybrid import decide

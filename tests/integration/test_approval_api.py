@@ -10,7 +10,7 @@ from tests.conftest import migrate, signin
 from tests.integration.test_approvals import verify
 
 
-def proposal(client, text="Refund order 1001"):
+def proposal(client, text="Full refund order 1001"):
     return client.post("/chat", json={"message": text}).json()["approval_id"]
 
 
@@ -20,7 +20,7 @@ DECISION = {"version": 1, "reason": "Checked supporting records"}
 
 def test_paginated_scoped_review_queue(client, db, owner, monkeypatch):
     aid = proposal(client)
-    proposal(client, "Refund order 1006")
+    proposal(client, "Full refund order 1006")
     assert client.get(URL + "?limit=1&status=PENDING").json()["total"] == 2
     assert client.get(URL + "?limit=1&offset=1").json()["items"][0]["id"] == aid
     assert client.get(URL + "?search=1001").json()["total"] == 1

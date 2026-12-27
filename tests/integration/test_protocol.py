@@ -80,7 +80,7 @@ def test_demo_reads(db, live):
 def test_demo_approval(db, live):
     first = turn(db, live, "Refund my damaged order.")
     assert first["status"] == "clarify" and not first["approval_id"]
-    proposal = turn(db, live, "Refund order 1001 for damage", first["session_id"])
+    proposal = turn(db, live, "Full refund order 1001 for damage", first["session_id"])
     assert proposal["status"] == "waiting" and proposal["approval_status"] == "PENDING"
     assert [(e["tool"], e["execution"]["backend"]) for e in proposal["events"]] == [
         ("eligibility", "mcp"),

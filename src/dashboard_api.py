@@ -222,6 +222,13 @@ def thread(db: Database, actor: Principal, sid: str, offset: Offset = 0):
         messages = []
         for m, w in s.execute(stmt.order_by(Message.id.desc()).limit(40).offset(offset)):
             out = w.output or {} if m.role == "assistant" else {}
+            # A failed edit can link to the original request but never becomes a
+            # confirmation prompt. The review endpoint checks current permissions.
+            recovery_id = None
+            if out and not out.get("approval_id") and (edit := w.settings.get("revision")):
+                recovery_id = s.scalar(
+                    select(A.id).filter_by(**actor.scope(), conversation_id=c.id, id=edit["id"])
+                )
             order = next(
                 (e.get("order_id") for e in out.get("events", []) if e.get("order_id")), None
             )
@@ -234,6 +241,7 @@ def thread(db: Database, actor: Principal, sid: str, offset: Offset = 0):
                     workflow=w.id,
                     order=order,
                     approval=out.get("approval_id"),
+                    recovery_id=recovery_id,
                     approval_status=out.get("approval_status"),
                     steps=steps(w) if out else [],
                     duration=out.get("latency_ms"),

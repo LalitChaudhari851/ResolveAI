@@ -63,7 +63,7 @@ def financial(run, state, text):
         if len(amount.split(".")[0]) > 12 or Decimal(amount) <= 0 or match["size"] == "full":
             return Plan(tasks=[], question=EXACT)
         command = Partial(order_id=order, amount=amount)
-    elif match["size"] == "partial":
+    elif match["size"] != "full":
         return Plan(tasks=[], question=EXACT)
     else:
         command = Full(order_id=order)

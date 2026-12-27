@@ -175,6 +175,8 @@ def begin(
         if c.active:
             raise WorkflowConflict()
         context = _context(db, principal, c, message, reply_to)
+        if len(c.pending) == 1 and "refund_order" in c.pending[0]:
+            context["refund_reason"] = c.pending[0].get("reason")
         wid = uuid4().hex
         deadline = now() + timedelta(seconds=limits.seconds)
         w = Workflow(
@@ -260,6 +262,7 @@ class Run:
             m = owned(db, Message, self.principal, workflow_id=w.id, role="user")
             # Keep the order reference separate from pending read tasks.
             draft = c.pending[0] if len(c.pending) == 1 and "refund_order" in c.pending[0] else None
+            detail = c.pending[0].get("detail") if len(c.pending) == 1 else None
             references = set(w.settings.get("references", []))
             alternatives = references - {c.last_order}
             return dict(
@@ -269,7 +272,8 @@ class Run:
                 request_id=w.request_id,
                 message=m.body,
                 history=messages[:-1],
-                awaiting=[] if draft else c.pending,
+                awaiting=[] if draft or detail else c.pending,
+                awaiting_detail=detail,
                 awaiting_refund=draft,
                 reply_bound=w.settings.get("reply_bound", False),
                 revision=w.settings.get("revision"),

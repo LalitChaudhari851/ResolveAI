@@ -87,7 +87,7 @@ def test_no_implicit_financial_or_staff_access(client):
         "/v1/operations/audit",
     ):
         assert client.get(path).status_code == 403
-    aid = client.post("/chat", json={"message": "Refund order 1001"}).json()["approval_id"]
+    aid = client.post("/chat", json={"message": "Full refund order 1001"}).json()["approval_id"]
     for name in ("support", "manager"):
         signin(client, name)
         assert client.get(USERS).status_code == 403 and client.get(EVENTS).status_code == 403
@@ -132,7 +132,7 @@ def test_tenant_admin_scope_and_protected_multi_membership(client, db):
 
 def test_owned_history_and_workflow_cannot_be_replayed_by_others(client):
     assert any(o["order_id"] == 1001 for o in client.get("/v1/orders").json())
-    reply = client.post("/chat", json=dict(message="Refund order 1001")).json()
+    reply = client.post("/chat", json=dict(message="Full refund order 1001")).json()
     sid, wid, aid, rid = [
         reply[k] for k in ("session_id", "workflow_id", "approval_id", "request_id")
     ]
@@ -224,7 +224,7 @@ def test_credentials_do_not_enter_checkpoint_or_history(client, db):
     assert r.status_code == 200
     first = r.text
     r = client.post(
-        "/chat", json={"message": "Refund order 1001", "session_id": r.json()["session_id"]}
+        "/chat", json={"message": "Full refund order 1001", "session_id": r.json()["session_id"]}
     )
     assert r.status_code == 200 and r.json()["approval_id"]
     with Session(db) as s:

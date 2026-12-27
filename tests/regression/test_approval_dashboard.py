@@ -11,7 +11,7 @@ def click(ui, label):
 def test_reviewer_dashboard_decision_and_history(owner, browser):
     engine = default_engine()
     customer = browser("customer")
-    customer.chat_input[0].set_value("Refund order 1001").run(timeout=60)
+    customer.chat_input[0].set_value("Full refund order 1001").run(timeout=60)
     r = customer.session_state["last_trace"]
     ui = browser("manager")
     assert not ui.exception and not ui.chat_input

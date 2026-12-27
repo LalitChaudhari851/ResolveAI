@@ -1,47 +1,76 @@
-// Match the entire reply. A substring, question or condition cannot authorize a refund.
-const confirmReplies = new Set([
-  "yes",
-  "yes please",
-  "yes please do",
-  "yes go ahead",
-  "yes please go ahead",
-  "go ahead",
-  "please go ahead",
-  "go ahead please",
-  "confirm it",
-  "confirm the refund",
-  "please confirm the refund",
-]);
-
-const cancelReplies = new Set([
-  "no",
-  "no thanks",
-  "no thank you",
-  "no please cancel",
-  "no cancel it",
-  "cancel it",
-  "cancel it please",
-  "please cancel it",
-  "cancel the refund",
-  "cancel this refund",
-  "please cancel the refund",
-]);
+// Only a complete, unqualified answer may resolve the current prompt.
+// The server still authorizes the action against its approval ID and version.
+const positive = "(?:yes|yep|yeah|sure|absolutely|definitely)";
+const acknowledgement = "(?:ok(?:ay)?|alright)";
+const proceed = "(?:go ahead|proceed)(?: with (?:it|(?:the|this|my) refund))?";
+const confirm = "(?:i (?:do )?)?confirm(?: it| (?:the|this|my) refund)?";
+const agreement =
+  "(?:that sounds good|sounds good(?: to me)?|that works for me|let's do it|go for it|please do)";
+const negative = "(?:no|nope|nah)";
+const cancel =
+  "(?:cancel|stop)(?: it| (?:the|this|my) (?:refund(?: request)?|request))";
+const declined =
+  "(?:i(?:'ve| have)? changed my mind|never ?mind|(?:do not|don't) (?:proceed|do it)|i don't want (?:it|the refund))";
+const politeness = "(?: (?:please|thanks|thank you))?";
+const yesReply = new RegExp(
+  "^(?:" +
+    positive +
+    "|(?:(?:" +
+    positive +
+    "|" +
+    acknowledgement +
+    ") )?(?:please )?(?:" +
+    [proceed, confirm, agreement].join("|") +
+    "))" +
+    politeness +
+    "$",
+);
+const noReply = new RegExp(
+  "^(?:" +
+    negative +
+    "|(?:" +
+    negative +
+    " )?(?:please )?(?:" +
+    cancel +
+    "|cancel|" +
+    declined +
+    "))" +
+    politeness +
+    "$",
+);
+const ambiguous = new RegExp(
+  "^(?:please )?(?:" +
+    [
+      positive,
+      acknowledgement,
+      negative,
+      proceed,
+      confirm,
+      agreement,
+      cancel,
+      declined,
+      "cancel",
+      "wait",
+      "hold on",
+      "maybe",
+      "do it",
+    ].join("|") +
+    ")\\b",
+);
 
 export function refundReply(text: string) {
   const phrase = text
     .trim()
     .toLowerCase()
+    .replace(/’/g, "'")
     .replace(/\s+/g, " ")
-    .replace(/^(yes|no|please|go ahead|cancel it), */, "$1 ")
+    .replace(/, */g, " ")
     .replace(/(?:\.|!+)$/, "")
     .trim();
-  if (confirmReplies.has(phrase)) return "yes";
-  if (cancelReplies.has(phrase)) return "no";
-  if (
-    /^(?:yes|no|(?:please )?(?:go ahead|(?:confirm|cancel) (?:it|(?:this|the) refund)))\b/.test(
-      phrase,
-    )
-  )
-    return "unclear";
+  if (yesReply.test(phrase)) return "yes";
+  if (noReply.test(phrase)) return "no";
+  // An order cancellation is a separate request, even on a refund thread.
+  if (/^(?:please )?cancel (?:my |the )?order\b/.test(phrase)) return undefined;
+  if (ambiguous.test(phrase)) return "unclear";
   return undefined;
 }

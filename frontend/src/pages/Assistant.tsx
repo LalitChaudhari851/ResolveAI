@@ -40,7 +40,10 @@ const topics = [
 import { Timeline } from "../ui/Timeline";
 const approvalPath = (id: string) => "/v1/approvals/" + encodeURIComponent(id);
 
-function RefundActions({ id, workflow }: { id: string; workflow: string }) {
+type RefundActionProps = { id: string } & (
+  { workflow: string; recovery?: false } | { recovery: true; workflow?: never }
+);
+function RefundActions({ id, workflow, recovery }: RefundActionProps) {
   const path = approvalPath(id);
   const busy = useIsMutating({ mutationKey: [path] }) > 0;
   const review = useData<Review>(path, 10000);
@@ -69,7 +72,10 @@ function RefundActions({ id, workflow }: { id: string; workflow: string }) {
 
   // Decisions are bound to an authenticated approval, never to the text of a reply.
   const a = review.data;
-  if (review.isError || (a && (a.workflow_id !== workflow || a.id !== id)))
+  if (
+    review.isError ||
+    (a && ((!recovery && a.workflow_id !== workflow) || a.id !== id))
+  )
     return (
       <div role="alert" className="row wrap error">
         Unable to verify this request.
@@ -82,19 +88,48 @@ function RefundActions({ id, workflow }: { id: string; workflow: string }) {
         Checking refund status…
       </p>
     );
-  if (a.status !== "PENDING" || !a.can_decide)
+  if (!recovery && (a.status !== "PENDING" || !a.can_decide))
     return <p role="status">{a.outcome}</p>;
   const amount = money(a.amount, a.currency);
-  const confirm = a.level === "customer" && a.actions.includes("confirm");
-  const cancel = a.actions.includes("cancel");
-  if (!confirm && !cancel) return null;
+  const confirm =
+    !recovery && a.level === "customer" && a.actions.includes("confirm");
+  const cancel =
+    a.status === "PENDING" && a.can_decide && a.actions.includes("cancel");
+  if (!recovery && !confirm && !cancel) return null;
   return (
     <div
-      className="refundActions"
+      className={recovery ? "refundActions refundRecovery" : "refundActions"}
       role="group"
-      aria-label={"Refund for order #" + a.order_id}
+      aria-label={
+        (recovery ? "Original refund for order #" : "Refund for order #") +
+        a.order_id
+      }
     >
+      {recovery && (
+        <>
+          <div className="row wrap">
+            <strong>
+              Original request · Order #{a.order_id} · {amount}
+            </strong>
+            <Badge value={a.status} />
+          </div>
+          {a.status === "PENDING" && (
+            <p>
+              Review or cancel the original request before starting another.
+              Replying “yes” here won’t confirm it.
+            </p>
+          )}
+        </>
+      )}
       <div className="row wrap">
+        {recovery && (
+          <Link
+            className="button"
+            to={"/approvals?id=" + encodeURIComponent(id)}
+          >
+            View original request
+          </Link>
+        )}
         {confirm && (
           <button
             className="primary"
@@ -120,7 +155,9 @@ function RefundActions({ id, workflow }: { id: string; workflow: string }) {
             <X aria-hidden="true" />
             {decision.isPending && decision.variables.action === "cancel"
               ? "Cancelling…"
-              : "Cancel refund"}
+              : recovery
+                ? "Cancel original request"
+                : "Cancel refund"}
           </button>
         )}
       </div>
@@ -176,6 +213,9 @@ function Exchange({ m }: { m: Message }) {
             id={m.approval}
             workflow={m.workflow}
           />
+        )}
+        {bot && m.recovery_id && !m.approval && (
+          <RefundActions id={m.recovery_id} recovery />
         )}
         {bot && (
           <div className="row wrap links">
@@ -346,7 +386,7 @@ export default function Assistant() {
       set("");
       older(0);
       update({ id: r.session_id });
-      void refresh();
+      return refresh();
     },
   });
   const scroll = () => {
@@ -368,10 +408,11 @@ export default function Assistant() {
   }
   function send() {
     if (!draft.trim() || turn.isPending || deciding || answer.isPending) return;
-    const text = draft.trim();
-    const word = refundReply(text);
+    const typed = draft.trim();
+    const word = refundReply(typed);
     const discardDraft =
       word === "no" && latest?.status === "clarify" && !target;
+    const text = discardDraft ? "cancel it" : typed;
     if (word === "yes" || (word === "no" && !discardDraft)) {
       if (!prompt || draftTarget.current !== prompt.id) {
         toast(

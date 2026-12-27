@@ -68,7 +68,15 @@ def draft(order: int | None, amount: str | None, question: str | None = None) ->
     )
 
 
-def propose(order: int, amount: str) -> Plan:
+def reason_category(message: str):
+    if re.search(r"fraud|dispute|duplicate|twice|suspicious|unauthori[sz]ed", message, re.I):
+        return "dispute"
+    if re.search(r"damage|broken|defect", message, re.I):
+        return "damage"
+    return None
+
+
+def propose(order: int, amount: str | None) -> Plan:
     return Plan(
         tasks=[
             Task(tool="eligibility", order_id=order),
@@ -112,13 +120,78 @@ def correction(text: str) -> tuple[int | None, str | None] | None:
     return None
 
 
+def _detail(text, detail):
+    """A fragment is not a refund request. Wait for an explicit operation."""
+    order, amount = detail.get("order"), detail.get("amount")
+    if text in {"refund", "request a refund", "i want a refund", "i need a refund", "refund it"}:
+        return draft(order, amount)
+    if amount and (match := re.fullmatch(r"refund (?:for )?" + ORDER, text)):
+        if order and order != int(match[1]):
+            return draft(None, amount)
+        return propose(int(match[1]), amount)
+    if order:
+        for tool, pattern in (
+            ("status", r"(?:order |delivery )?status|where is it\??"),
+            ("track", r"track(?: it)?|tracking"),
+            ("payment", r"payment(?: status)?"),
+            ("eligibility", r"refund eligibility"),
+        ):
+            if re.fullmatch(pattern, text):
+                return Plan(tasks=[Task(tool=tool, order_id=order)])
+        if match := re.fullmatch(r"refund (?:of )?(.+)", text):
+            if value := usd_amount(match[1]):
+                return propose(order, value)
+    return None
+
+
 def followup(state) -> Plan | None:
+    plan = _followup(state)
+    prior = state.get("awaiting_refund") or {}
+    if plan and plan.refund_draft and prior.get("reason"):
+        plan.refund_draft.reason = prior["reason"]
+    return plan
+
+
+def _followup(state) -> Plan | None:
     text = clean(state["message"])
     saved = state.get("awaiting_refund")
     order = saved.get("refund_order") if saved else None
     amount = saved.get("refund_amount") if saved else None
     if revision := state.get("revision"):
         return propose(revision["order"], revision["amount"])
+    if detail := state.get("awaiting_detail"):
+        if plan := _detail(text, detail):
+            return plan
+    if not saved and not state.get("awaiting"):
+        if match := re.fullmatch(ORDER, text):
+            oid = int(match[1])
+            return Plan(
+                tasks=[],
+                loose_detail={"order": oid},
+                question=f"What would you like to do with order {oid}? You can check its status, payment or refund eligibility.",
+            )
+        if value := dollars(text):
+            return Plan(
+                tasks=[],
+                loose_detail={"amount": value},
+                question=f"What would you like to do with ${value}? No refund was requested.",
+            )
+    if saved and text in {
+        "full",
+        "full amount",
+        "full refund",
+        "the full amount",
+        "full please",
+        "full refund please",
+        "all of it",
+    }:
+        if order:
+            return propose(order, None)
+        return draft(
+            None, None, "Which order should I use? I need one order before preparing a full refund."
+        )
+    if saved and text in {"partial", "partial refund", "partial please", "a partial refund"}:
+        return draft(order, None)
     if saved and STOP.fullmatch(text):
         return Plan(tasks=[], question="Refund draft cancelled. No refund was requested.")
     if STOP.fullmatch(text) or text in {"yes", "yes please", "go ahead"}:
@@ -174,24 +247,38 @@ def followup(state) -> Plan | None:
         if not saved:
             if value:
                 return Plan(
-                    tasks=[], question="What would you like to do with this order and amount?"
+                    tasks=[],
+                    loose_detail={"order": int(answer[1]), "amount": value},
+                    question="What would you like to do with this order and amount?",
                 )
             return None
         supplied = int(answer[1])
         if order and supplied != order:
-            return draft(
+            # A changed order does not invalidate a single exact amount.
+            # Conflicting amounts, conditions and unsupported units are never carried.
+            keep = value if answer[2] else amount
+            if amount and value and amount != value:
+                keep = None
+            hint = f" for the ${keep} refund" if keep else ""
+            choice = draft(
                 None,
-                None,
-                f"You mentioned orders {order} and {supplied}. Which order should I use?",
+                keep,
+                f"You mentioned orders {order} and {supplied}. Which order should I use{hint}?",
             )
+            choice.refund_draft.choosing_order = True
+            return choice
         if answer[2] and not value:
             return draft(supplied, None)
         if value or amount:
+            if saved.get("choosing_order") and not value and not state.get("reply_bound"):
+                return draft(supplied, amount)
             return propose(supplied, value or amount)
         return draft(supplied, None)
 
     other = state.get("other_order")
-    if re.fullmatch(r"(?:(?:what about|where is|show|check|track) )?(?:my |the )?other order\??", text):
+    if re.fullmatch(
+        r"(?:(?:what about|where is|show|check|track) )?(?:my |the )?other order\??", text
+    ):
         tool = "track" if text.startswith("track") else "status"
         return Plan(
             tasks=[Task(tool=tool, order_id=other)],

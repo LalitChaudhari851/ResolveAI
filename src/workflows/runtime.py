@@ -48,7 +48,9 @@ def present(state):
         ticket_id=state.get("ticket_id"),
         latency_ms=state["latency_ms"],
         remaining=state["remaining"],
-        pending=[state["refund_draft"]]
+        pending=[{"detail": state["loose_detail"]}]
+        if state.get("loose_detail")
+        else [state["refund_draft"]]
         if state.get("refund_draft")
         else [
             t

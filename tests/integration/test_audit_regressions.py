@@ -79,10 +79,10 @@ def test_ticket_message_replay_scoped_and_audited_once(client, db):
 
 
 def test_expiry_without_manager_sweep(client, monkeypatch):
-    expired = proposal(client, "Refund order 1006")
+    expired = proposal(client, "Full refund order 1006")
     other = proposal(client)
     monkeypatch.setattr(approvals, "now", lambda: now() + timedelta(days=2))
-    new = proposal(client, "Refund order 1006")
+    new = proposal(client, "Full refund order 1006")
     assert new and new != expired
     assert client.get(f"{URL}/{other}").json()["status"] == "EXPIRED"
     assert client.get(URL + "?status=PENDING").json()["total"] == 1

@@ -2,9 +2,7 @@
 
 from decimal import Decimal
 
-
-def cancellation_eligible(status):
-    return status == "placed"
+from src.services.commerce import cancellation_eligible
 
 
 def statement(r):
@@ -48,11 +46,16 @@ def statement(r):
             + f", {d['date']}, {d['amount']} {d['currency']}, {d['status']}."
         )
     if t == "cancel":
+        if d["status"] in {"placed", "shipped"} and d.get("payment") == "paid":
+            return (
+                prefix + "not eligible for cancellation. Payment captured. "
+                "Contact support for help before delivery. No cancellation was performed."
+            )
         return (
             prefix
             + (
                 "eligible to request cancellation before shipment."
-                if cancellation_eligible(d["status"])
+                if cancellation_eligible(d["status"], d.get("payment"))
                 else "not eligible for cancellation."
             )
             + " No cancellation was performed."
@@ -101,8 +104,12 @@ def statement(r):
             )
         return prefix + answer
     if t == "propose" and d.get("approval_id"):
+        if d["level"] == "customer":
+            return (
+                prefix + f"refund requested for {d['amount']} {d['currency']}. "
+                "Please confirm or cancel this refund. No funds moved."
+            )
         level = {
-            "customer": "your explicit confirmation",
             "support": "support review",
             "manager": "manager review",
             "investigate": "manual investigation",

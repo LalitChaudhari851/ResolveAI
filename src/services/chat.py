@@ -29,6 +29,20 @@ def safe_text(value: str) -> str:
     return re.sub(r"(?<!\d)(?:\d[ -]?){13,19}(?!\d)", "[number]", value)
 
 
+def safe_reply(value: str) -> str:
+    """Preserve only exact, pinned public guidance in assistant output."""
+    if "password" in value.lower() and "[" in value:
+        from src.knowledge.service import catalog
+
+        for doc in catalog().values():
+            if doc.current and doc.access == "public" and doc.tenant == 0:
+                passage = f"{doc.text} [{doc.title}, {doc.section} | {doc.id}]"
+                before, match, after = value.partition(passage)
+                if match:
+                    return safe_text(before) + match + safe_text(after)
+    return safe_text(value)
+
+
 def public_trace(entries):
     trace = []
     for call in entries:

@@ -195,6 +195,8 @@ class Run:
             c = owned(db, Conversation, self.principal, id=w.conversation_id)
             messages = history(db, self.principal, c.id, self.limits)
             m = owned(db, Message, self.principal, workflow_id=w.id, role="user")
+            # Keep the order reference separate from pending read tasks.
+            refund_order = c.pending[0].get("refund_order") if len(c.pending) == 1 else None
             return dict(
                 **self.owner,
                 conversation_id=c.id,
@@ -202,7 +204,8 @@ class Run:
                 request_id=w.request_id,
                 message=m.body,
                 history=messages[:-1],
-                awaiting=c.pending,
+                awaiting=[] if refund_order else c.pending,
+                awaiting_refund=refund_order,
                 last_order=c.last_order,
                 iteration=0,
                 mode=self.mode,

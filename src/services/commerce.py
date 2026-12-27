@@ -21,6 +21,10 @@ def money(value: Decimal):
     return format(value, ".2f")
 
 
+def cancellation_eligible(status, payment):
+    return status == "placed" and payment in {"pending", "failed"}
+
+
 class Commerce:
     def __init__(self, engine: Engine, identity: Identity):
         self.engine = engine

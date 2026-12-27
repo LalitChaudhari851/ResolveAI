@@ -122,6 +122,7 @@ export type Message = {
   workflow: string;
   steps: Step[];
   approval?: string;
+  approval_status?: string | null;
   order?: number;
   status: string;
   duration?: number;

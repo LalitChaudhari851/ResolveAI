@@ -22,6 +22,7 @@ from src.database.models import (
     ApprovalDecision,
     ApprovalEvent,
     ApprovalRequest,
+    Conversation,
     IdempotencyRecord,
     Message,
     Refund,
@@ -157,6 +158,7 @@ def cumulative(db, policy, payment, amount, exclude=None):
 
 def create_approval_request(run, cmd: RefundRequest):
     policy = Policy.load()
+    expire_due(run.engine, Actor.customer(run.principal), order_id=cmd.order_id)
     with transaction(run.engine, write=True) as db:
         w = run.current(db)
         security.check_owner(db, run.principal, "refund.request", True)
@@ -250,6 +252,50 @@ def bind_interrupt(run, aid):
         return a.status
 
 
+def expire_due(engine, actor, *, aid=None, order_id=None):
+    return _expire_batch(engine, actor.scope(), aid=aid, order_id=order_id)
+
+
+def expire_idle(engine):
+    """Internal housekeeping across idle tenants. No user-provided scope."""
+    return _expire_batch(engine, {})
+
+
+def _expire_batch(engine, scope, *, aid=None, order_id=None):
+    from src.workflows.runtime import recover
+
+    a = ApprovalRequest
+    stmt = (
+        select(a)
+        .filter_by(**scope)
+        .where(a.status.in_(["PENDING", "APPROVED"]), a.expires_at <= now())
+    )
+    if aid:
+        stmt = stmt.where(a.id == aid)
+    if order_id:
+        stmt = stmt.where(a.order_id == order_id)
+    # Avoid reserving the SQLite writer on every empty poll.
+    with transaction(engine) as db:
+        if not db.scalar(stmt.with_only_columns(a.id).limit(1)):
+            return 0
+    # Recheck under lock. Wake only checkpoints this transaction expired.
+    # An EXECUTING row may already have a committed receipt.
+    with transaction(engine, write=True) as db:
+        expired = list(db.scalars(stmt.order_by(a.expires_at, a.id).limit(100).with_for_update()))
+        for row in expired:
+            transition(db, row, "EXPIRED", "Review window expired")
+    for row in expired:
+        principal = owner(row)
+        if row.requester.startswith("user:"):
+            principal = principal.model_copy(update={"user_id": row.requester[5:]})
+        try:
+            recover(engine, principal, row.workflow_id)
+        except WorkflowConflict:
+            # A live workflow lease owns completion. The expiry is durable.
+            continue
+    return len(expired)
+
+
 def expire_request(engine, actor, aid):
     with transaction(engine, write=True) as db:
         a = find(db, actor, aid, True)
@@ -258,7 +304,35 @@ def expire_request(engine, actor, aid):
         return a
 
 
-def decide(engine, actor, aid, action, version, reason):
+def _check_chat_prompt(db, actor, a, session_id):
+    from src.workflows.storage import ensure_visible
+
+    security.require(actor, "chat")
+    if actor.role != "customer" or actor.identifier != a.requester:
+        raise security.Forbidden()
+    # The same lock serializes new turns and thread removal. Never search
+    # backwards for a different pending proposal when the conversation changes.
+    thread = db.scalar(
+        select(Conversation)
+        .filter_by(**actor.scope(), id=a.conversation_id, session_id=session_id)
+        .with_for_update()
+    )
+    if not thread:
+        raise ResourceNotFoundError()
+    ensure_visible(db, thread.id)
+    last = db.scalar(
+        select(Message)
+        .filter_by(**actor.scope(), conversation_id=thread.id)
+        .order_by(Message.id.desc())
+        .limit(1)
+    )
+    if thread.active or not last or last.role != "assistant" or last.workflow_id != a.workflow_id:
+        raise WorkflowConflict(
+            "The conversation changed. Check the refund request before deciding."
+        )
+
+
+def decide(engine, actor, aid, action, version, reason, *, chat_session=None):
     reason = safe_text(reason.strip())[:300]
     if not reason or action not in ACTIONS:
         raise InvalidRequestError()
@@ -271,6 +345,8 @@ def decide(engine, actor, aid, action, version, reason):
         elif not demo_enabled():
             raise security.Forbidden()
         authorize(a, actor, action)
+        if chat_session is not None:
+            _check_chat_prompt(db, actor, a, chat_session)
         previous = db.get(ApprovalDecision, a.id)
         if previous:
             if (previous.action, previous.version, previous.reviewer, previous.reason) == (
@@ -506,8 +582,8 @@ def resume_review(engine, actor, aid):
     return recover(engine, principal, a.workflow_id)
 
 
-def decide_and_resume(engine, actor, aid, action, version, reason):
-    a = decide(engine, actor, aid, action, version, reason)
+def decide_and_resume(engine, actor, aid, action, version, reason, *, chat_session=None):
+    a = decide(engine, actor, aid, action, version, reason, chat_session=chat_session)
     try:
         resume_review(engine, actor, aid)
     except WorkflowConflict:

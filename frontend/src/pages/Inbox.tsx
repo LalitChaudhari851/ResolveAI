@@ -1,5 +1,5 @@
 import { NewRequest, Photo } from "./Requests";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import {
@@ -10,7 +10,7 @@ import {
   RefreshCw,
   Send,
 } from "lucide-react";
-import { api, D, params, refresh, useData } from "../api";
+import { api, D, params, randomId, refresh, useData } from "../api";
 import {
   Action,
   Badge,
@@ -177,18 +177,26 @@ function ReplyComposer({
 }) {
   const [body, setBody] = useState("");
   const [visibility, setVisibility] = useState<"public" | "internal">("public");
+  const attempt = useRef<{ payload: string; key: string } | null>(null);
 
   const send = useMutation({
     mutationFn: (payload: {
       body: string;
       visibility: "public" | "internal";
-    }) =>
-      api<TicketMessage>(
+    }) => {
+      const signature = JSON.stringify([t.ticket_id, payload]);
+      if (attempt.current?.payload !== signature)
+        attempt.current = { payload: signature, key: randomId() };
+      return api<TicketMessage>(
         `/v1/tickets/${t.ticket_id}/messages`,
         payload,
         "POST",
-      ),
+        undefined,
+        attempt.current.key,
+      );
+    },
     onSuccess: () => {
+      attempt.current = null;
       setBody("");
       toast(visibility === "internal" ? "Internal note added" : "Reply sent");
       void refresh();

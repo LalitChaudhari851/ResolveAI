@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useMutation } from "@tanstack/react-query";
+import { useIsMutating, useMutation } from "@tanstack/react-query";
 import Markdown from "react-markdown";
 import {
   ArrowDown,
   ArrowUp,
   BookOpen,
+  Check,
   Clock3,
   Copy,
   History,
@@ -19,14 +20,122 @@ import {
   X,
 } from "lucide-react";
 import { api, cache, D, params, randomId, refresh, useData } from "../api";
-import type { Message, Thread } from "../types";
-import { Badge, Modal, Data, Empty, time, toast } from "../ui/common";
+import { refundReply } from "../refundReply";
+import type { Message, Review, Thread } from "../types";
+import {
+  Badge,
+  Modal,
+  Data,
+  Empty,
+  label,
+  money,
+  time,
+  toast,
+} from "../ui/common";
 const topics = [
   "Where is my order 1001?",
   "Can I return order 1001?",
   "What is your return policy?",
 ];
 import { Timeline } from "../ui/Timeline";
+const approvalPath = (id: string) => "/v1/approvals/" + encodeURIComponent(id);
+
+function RefundActions({ id, workflow }: { id: string; workflow: string }) {
+  const path = approvalPath(id);
+  const busy = useIsMutating({ mutationKey: [path] }) > 0;
+  const review = useData<Review>(path, 10000);
+  const decision = useMutation({
+    mutationKey: [path],
+    mutationFn: ({
+      action,
+      version,
+    }: {
+      action: "confirm" | "cancel";
+      version: number;
+    }) =>
+      api<Review>(path + "/" + action, {
+        version,
+        reason:
+          action === "confirm"
+            ? "Customer confirmed the refund in chat."
+            : "Customer cancelled the refund request in chat.",
+      }),
+    onSuccess: (result) => {
+      cache.setQueryData([path], result);
+      toast("Refund · " + label(result.status));
+    },
+    onSettled: () => refresh(),
+  });
+
+  // Decisions are bound to an authenticated approval, never to the text of a reply.
+  const a = review.data;
+  if (review.isError || (a && (a.workflow_id !== workflow || a.id !== id)))
+    return (
+      <div role="alert" className="row wrap error">
+        Unable to verify this request.
+        <button onClick={() => void review.refetch()}>Retry</button>
+      </div>
+    );
+  if (!a)
+    return (
+      <p role="status" className="muted">
+        Checking refund status…
+      </p>
+    );
+  if (a.status !== "PENDING" || !a.can_decide)
+    return <p role="status">{a.outcome}</p>;
+  const amount = money(a.amount, a.currency);
+  const confirm = a.level === "customer" && a.actions.includes("confirm");
+  const cancel = a.actions.includes("cancel");
+  if (!confirm && !cancel) return null;
+  return (
+    <div
+      className="refundActions"
+      role="group"
+      aria-label={"Refund for order #" + a.order_id}
+    >
+      <div className="row wrap">
+        {confirm && (
+          <button
+            className="primary"
+            disabled={!a.eligible || busy}
+            onClick={() =>
+              decision.mutate({ action: "confirm", version: a.version })
+            }
+          >
+            <Check aria-hidden="true" />
+            {decision.isPending && decision.variables.action === "confirm"
+              ? "Confirming…"
+              : "Confirm " + amount + " refund"}
+          </button>
+        )}
+        {cancel && (
+          <button
+            className="danger"
+            disabled={busy}
+            onClick={() =>
+              decision.mutate({ action: "cancel", version: a.version })
+            }
+          >
+            <X aria-hidden="true" />
+            {decision.isPending && decision.variables.action === "cancel"
+              ? "Cancelling…"
+              : "Cancel refund"}
+          </button>
+        )}
+      </div>
+      {confirm && !a.eligible && (
+        <small>This refund is no longer eligible.</small>
+      )}
+      {decision.isError && (
+        <p role="alert" className="error">
+          {decision.error.message}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function Exchange({ m }: { m: Message }) {
   const bot = m.role === "assistant";
   const payment = m.steps.some((s) => s.tool === "payment");
@@ -61,6 +170,13 @@ function Exchange({ m }: { m: Message }) {
             m.text
           )}
         </div>
+        {bot && m.approval && m.status === "waiting" && (
+          <RefundActions
+            key={m.approval}
+            id={m.approval}
+            workflow={m.workflow}
+          />
+        )}
         {bot && (
           <div className="row wrap links">
             {m.order && (
@@ -78,7 +194,7 @@ function Exchange({ m }: { m: Message }) {
                 {m.status === "completed"
                   ? "View receipt"
                   : "View request"}{" "}
-                <Badge value={m.status} />
+                <Badge value={m.approval_status || m.status} />
               </Link>
             )}
             {m.steps
@@ -125,6 +241,47 @@ export default function Assistant() {
     10000,
   );
   const last = messages.data?.filter((m) => m.role === "assistant").at(-1);
+  // Never infer a decision from message text, an older page or another thread.
+  const latest = more === 0 ? messages.data?.at(-1) : undefined;
+  const target =
+    latest?.role === "assistant" && latest.status === "waiting"
+      ? latest.approval
+      : undefined;
+  const path = target ? approvalPath(target) : "";
+  const review = useData<Review>(path);
+  const a = review.data;
+  const prompt =
+    !messages.isError &&
+    !review.isError &&
+    a &&
+    a.id === target &&
+    a.workflow_id === latest?.workflow &&
+    a.can_decide &&
+    a.status === "PENDING"
+      ? a
+      : undefined;
+  const canConfirm =
+    prompt?.level === "customer" &&
+    prompt.eligible &&
+    prompt.actions.includes("confirm");
+  const canCancel = prompt?.actions.includes("cancel");
+  const draftTarget = useRef<string | undefined>(undefined);
+  const deciding = useIsMutating({ mutationKey: [path] }) > 0;
+  const answer = useMutation({
+    mutationKey: [path],
+    mutationFn: (body: {
+      session_id: string;
+      version: number;
+      answer: "yes" | "no";
+    }) => api<Review>(path + "/reply", body),
+    onSuccess: (result) => {
+      cache.setQueryData([approvalPath(result.id)], result);
+      set("");
+      toast("Refund · " + label(result.status));
+    },
+    onError: (error) => toast(error.message),
+    onSettled: () => refresh(),
+  });
   const box = useRef<HTMLDivElement>(null),
     input = useRef<HTMLTextAreaElement>(null);
   const [progress, status] = useState("");
@@ -197,7 +354,7 @@ export default function Assistant() {
     scroll();
   }, [last?.id, turn.isPending, sid, more, partial]);
   function choose(id?: string) {
-    if (turn.isPending) return;
+    if (turn.isPending || answer.isPending) return;
     turn.reset();
     update(id ? { id } : {});
     set("");
@@ -206,8 +363,33 @@ export default function Assistant() {
     input.current?.focus();
   }
   function send() {
-    if (!draft.trim() || turn.isPending) return;
+    if (!draft.trim() || turn.isPending || deciding || answer.isPending) return;
     const text = draft.trim();
+    const word = refundReply(text);
+    if (word === "yes" || word === "no") {
+      if (!prompt || draftTarget.current !== prompt.id) {
+        toast(
+          "No current refund prompt for this reply. Check the latest request.",
+        );
+        return;
+      }
+      if (word === "yes" ? !canConfirm : !canCancel) {
+        toast(
+          "This action is unavailable. Check the refund review requirements.",
+        );
+        return;
+      }
+      answer.mutate({ session_id: sid, version: prompt.version, answer: word });
+      return;
+    }
+    if (prompt && word === "unclear") {
+      toast(
+        canConfirm
+          ? "No action taken. Reply “yes please” to confirm or “no thanks” to cancel."
+          : "No action taken. Reply “cancel it” to cancel the pending request.",
+      );
+      return;
+    }
     turn.mutate(
       turn.variables?.message === text && turn.isError
         ? turn.variables
@@ -412,6 +594,23 @@ export default function Assistant() {
           )}
         </div>
         <div className="composer">
+          {prompt && (canConfirm || canCancel) && (
+            <div className="refundHint" role="status">
+              Order #{prompt.order_id} · {money(prompt.amount, prompt.currency)}{" "}
+              refund ·{" "}
+              {canConfirm && (
+                <>
+                  Reply <b>yes</b> to confirm
+                </>
+              )}
+              {canCancel && (
+                <>
+                  {canConfirm ? " or " : "Reply "}
+                  <b>no</b> to cancel
+                </>
+              )}
+            </div>
+          )}
           <div className="row">
             {sid && (
               <>
@@ -434,10 +633,19 @@ export default function Assistant() {
               ref={input}
               value={draft}
               maxLength={4000}
-              disabled={turn.isPending}
+              disabled={turn.isPending || answer.isPending}
               rows={2}
-              placeholder="Message ResolveAI…"
-              onChange={(e) => set(e.target.value)}
+              placeholder={
+                canConfirm && canCancel
+                  ? "Try “go ahead” or “no thanks”…"
+                  : canCancel
+                    ? "Type “cancel it” to cancel…"
+                    : "Message ResolveAI…"
+              }
+              onChange={(e) => {
+                if (!draft.trim()) draftTarget.current = target;
+                set(e.target.value);
+              }}
               onKeyDown={(e) => {
                 if (
                   e.key === "Enter" &&
@@ -452,7 +660,9 @@ export default function Assistant() {
             <button
               className="primary"
               aria-label="Send message"
-              disabled={!draft.trim() || turn.isPending}
+              disabled={
+                !draft.trim() || turn.isPending || deciding || answer.isPending
+              }
               onClick={send}
             >
               <ArrowUp />

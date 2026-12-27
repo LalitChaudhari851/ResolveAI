@@ -56,6 +56,9 @@ def test_demo_reads(db, live):
     for oid, expected in [(1002, False), (1003, True)]:
         decision, _ = client.call(live, "check_cancellation_eligibility", {"order_id": oid})
         assert decision.data.cancellable is expected
+    assert "recorded as paid" in turn(db, live, "Pay for order 1003 using card")["reply"]
+    paid, _ = client.call(live, "check_cancellation_eligibility", {"order_id": 1003})
+    assert paid.data.payment == "paid" and paid.data.cancellable is False
     two = turn(db, live, "My headphones arrived damaged. Can I return them?")
     assert two["status"] == "completed"
     assert all(

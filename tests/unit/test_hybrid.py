@@ -72,6 +72,10 @@ def test_exact_command_and_amount_normalization():
         ("refund USD 7.10 on order 3456", "7.10"),
         ("refund $ 8.09 for order 3456", "8.09"),
         ("start a partial refund of 5 dollars for 3456", "5"),
+        ("Refund order 3456 for ten dollars", "10.00"),
+        ("Please refund order #3456 for twenty-five dollars.", "25.00"),
+        ("Refund ten dollars for order 3456", "10.00"),
+        ("Refund order 3456 for $10.55", "10.55"),
         ("Refund order 3456 due to defect", None),
     ]:
         plan, meta, usage, error = result(message)
@@ -87,6 +91,8 @@ def test_exact_command_and_amount_normalization():
     [
         "Never refund 3940",
         "Refund order 3940 if the package is late",
+        "Refund order 3940 for ten dollars if possible",
+        "Refund $15 for order 3940 for ten dollars",
         "Refund 3940 and cancel 2698",
         "Refund EUR 44 for order 3940",
         "Refund $0 for 3940",

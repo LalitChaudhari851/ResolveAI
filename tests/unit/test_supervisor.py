@@ -30,6 +30,8 @@ def store(tmp_path_factory):
     [
         ("Where is order 1001?", ["status"], "delivered"),
         ("Track 1002", ["track"], "shipped"),
+        ("Show the details for order 1002", ["details"], "USD"),
+        ("What is the ETA for order 1002?", ["track"], "carrier ETA"),
         ("What did I buy on 1001?", ["details"], "Headphones"),
         ("Show my order history", ["history"], "Recent orders"),
         ("Investigate my missing parcel 1002", ["investigate"], "ticket"),

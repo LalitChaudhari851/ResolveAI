@@ -49,6 +49,7 @@ export function Knowledge({ user }: { user: User }) {
       </Title>
       {!inventory && (
         <Articles
+          key={s}
           manage={user.role === "manager" || user.role === "administrator"}
           search={s}
         />

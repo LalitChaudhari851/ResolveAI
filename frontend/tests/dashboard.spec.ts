@@ -193,6 +193,8 @@ test("authenticated support and settlement across isolated sessions", async ({
     requests: 1,
     refunds: 1,
     operations: 1,
+    messages: 3,
+    total_operations: 4,
     events: 1,
     refunded: "79.99",
   });

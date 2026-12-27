@@ -81,6 +81,7 @@ class Runner:
             intents=[t.tool for t in plan.tasks],
             status="executing",
             question=plan.question,
+            refund_order=plan.refund_order,
             model=meta,
             usage=usage,
             error=error,

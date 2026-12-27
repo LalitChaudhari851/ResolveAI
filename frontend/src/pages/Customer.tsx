@@ -1,5 +1,5 @@
 import { OrderActions } from "./Requests";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
-import { api, D, params, randomId, useData } from "../api";
+import { api, D, HttpError, params, randomId, useData } from "../api";
 import {
   Action,
   Badge,
@@ -276,10 +276,25 @@ function Journey({ o }: { o: Order }) {
     </div>
   );
 }
+function cents(value: string) {
+  const [whole, fraction = ""] = value.split(".");
+  return BigInt(whole + fraction.padEnd(2, "0"));
+}
+
 function OrderDetail({ o }: { o: Order }) {
   const [amount, set] = useState(""),
-    [reason, note] = useState(""),
-    [key] = useState(randomId);
+    [reason, note] = useState("");
+  const attempt = useRef<{
+    payload: string;
+    key: string;
+    uncertain: boolean;
+  } | null>(null);
+  const invalid =
+    !!amount &&
+    (!/^\d{1,12}(\.\d{1,2})?$/.test(amount) ||
+      cents(amount) <= 0n ||
+      !o.available ||
+      cents(amount) > cents(o.available));
   const nav = useNavigate();
   const path =
     "/assistant?ask=" + encodeURIComponent("Where is my order " + o.id + "?");
@@ -320,11 +335,17 @@ function OrderDetail({ o }: { o: Order }) {
             Amount ({o.currency})
             <input
               placeholder={"Full balance · " + o.available}
+              aria-invalid={invalid}
               value={amount}
               inputMode="decimal"
               onChange={(e) => set(e.target.value)}
             />
           </label>
+          {invalid && (
+            <p role="alert" className="error">
+              Enter a positive amount up to {o.available} {o.currency}.
+            </p>
+          )}
           <label>
             Reason
             <textarea
@@ -345,21 +366,42 @@ function OrderDetail({ o }: { o: Order }) {
               o.id +
               "? Review is required before money moves."
             }
-            disabled={
-              !reason.trim() || (!!amount && !/^\d+(\.\d{1,2})?$/.test(amount))
-            }
+            disabled={!reason.trim() || invalid}
             run={async () => {
+              const body = {
+                order_id: o.id,
+                reason,
+                ...(amount ? { amount, currency: o.currency } : {}),
+              };
+              const payload = JSON.stringify(body);
+              if (attempt.current?.payload !== payload) {
+                if (attempt.current?.uncertain)
+                  throw new Error(
+                    "The previous request is unconfirmed. Retry the original details or check Approvals.",
+                  );
+                attempt.current = {
+                  payload,
+                  key: randomId(),
+                  uncertain: false,
+                };
+              }
+              const current = attempt.current;
               const r = await api<{ approval_id: string | null }>(
                 "/v1/mock/refunds",
-                {
-                  order_id: o.id,
-                  reason,
-                  ...(amount ? { amount, currency: o.currency } : {}),
-                },
+                body,
                 "POST",
                 undefined,
-                key,
-              );
+                current.key,
+              ).catch((error: unknown) => {
+                if (
+                  !(error instanceof HttpError) ||
+                  !error.status ||
+                  error.status >= 500
+                )
+                  current.uncertain = true;
+                throw error;
+              });
+              current.uncertain = false;
               if (!r.approval_id)
                 throw new Error("No proposal created. Check eligibility.");
               nav("/approvals?id=" + r.approval_id);

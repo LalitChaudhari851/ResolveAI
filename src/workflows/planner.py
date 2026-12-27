@@ -9,6 +9,7 @@ from src.database.engine import transaction
 from src.database.models import OrderItem
 from src.workflows import evidence
 from src.workflows.providers import plan_reads
+from src.workflows.refund_clarification import ask_amount, followup, normalize_refund
 from src.workflows.types import GLOBAL, Plan, Task
 
 ID = re.compile(r"(?<![\d.$])\b[1-9]\d{3,8}\b(?!\.\d)")
@@ -62,7 +63,10 @@ def rules(run, state):
                 Task(tool="propose", order_id=cmd["order_id"], amount=cmd["amount"], after=[0]),
             ]
         )
+    if clarification := followup(state):
+        return clarification
     text = " ".join(state["message"].lower().replace("’", "'").split())
+    text = normalize_refund(text)
     text = re.sub(r"\$ +(?=\d)", "$", text)
     text = re.sub(r"\busd (\d+(?:\.\d{1,2})?)\b", r"\1 usd", text)
     text = re.sub(r"\border #(?=\d)", "order ", text)
@@ -165,13 +169,30 @@ def rules(run, state):
         r"(?:please )?(?:request |start |submit |issue )?(?:a |my )?"
         r"(?:(?P<size>partial|full) )?refund (?:of )?"
         r"(?:(?:\$(?P<dollars>[\d.]+)|(?P<usd>[\d.]+) (?:usd|dollars)) (?:for |on )?)?"
-        r"(?:for )?(?:order |#)?(?P<order>[1-9]\d{3,8})(?: (?:for|because|due to) [a-z ]+)?[.!]?",
+        r"(?:for )?(?:order |#)?(?P<order>[1-9]\d{3,8})"
+        r"(?: (?:for|because|due to) (?P<reason>[a-z0-9 .$-]+?))?[.!]?",
         text[: policy_suffix.start()] if policy_suffix else text,
     )
     if policy_suffix and proposal:
         text = text[: policy_suffix.start()]
-    if proposal and not re.search(r"\b(not|never|and|don't)\b", text):
+    if proposal:
         amount = proposal["dollars"] or proposal["usd"]
+        # Free text after the order may express a quantity or a condition.
+        # Only accept unambiguous issue descriptions on the write path.
+        reason = proposal["reason"]
+        if not amount and not reason and proposal["size"] == "partial":
+            return ask_amount(int(proposal["order"]))
+        if reason and not re.fullmatch(
+            r"(?:(?:the |a |my )?(?:item|product|package|order) (?:is |was |arrived )?)?"
+            r"(?:damage[d]?|broken|defect(?:ive)?|faulty|missing|late|wrong|"
+            r"fraud|dispute|duplicate|suspicious|unauthori[sz]ed)"
+            r"(?: (?:item|product|package|order|charge|payment|delivery))?",
+            reason,
+        ):
+            return Plan(
+                tasks=[],
+                question="Please confirm the order number and exact USD amount before I request a refund.",
+            )
         if (
             amount
             and (not re.fullmatch(r"\d+(?:\.\d{1,2})?", amount) or proposal["size"] == "full")
@@ -256,7 +277,7 @@ def rules(run, state):
                 else "payment",
                 oid,
             )
-        elif re.search("track|in transit|eta|shipment", clause):
+        elif re.search(r"track|in transit|\beta\b|shipment", clause):
             add("track", oid)
         elif re.search(
             r"details|item|how much|what.s in|inside|invoice|bill\b|what did i buy|damaged|broken",
@@ -290,6 +311,12 @@ def supervise(run, state, providers, force_model=False):
         from src.workflows.inference import Inference, supervise_live
 
         if isinstance(providers[0], Inference) and not run.w.settings.get("intake"):
+            if clarification := followup(state):
+                return clarification, {}, {}, None
+            if re.search(r"\brefund\b", state["message"], re.I):
+                check = rules(run, state)
+                if check and check.refund_order:
+                    return check, {}, {}, None
             if providers[0].settings.version == "v3":
                 from src.workflows.hybrid import decide
 

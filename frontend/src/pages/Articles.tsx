@@ -119,7 +119,13 @@ export function Articles({
   const [offset, page] = useState(0),
     [editing, edit] = useState<Partial<Article> | null>(null);
   const q = useData<Article[]>(
-    base + "?manage=" + manage + "&offset=" + offset,
+    base +
+      "?manage=" +
+      manage +
+      "&offset=" +
+      offset +
+      "&search=" +
+      encodeURIComponent(search),
   );
   return (
     <Panel
@@ -128,21 +134,16 @@ export function Articles({
     >
       <Data q={q}>
         {(items) => {
-          const matches = items.filter((a) =>
-            (a.title + " " + a.body)
-              .toLowerCase()
-              .includes(search.toLowerCase()),
-          );
           return (
             <>
-              {!matches.length && (
+              {!items.length && (
                 <Empty>
                   {manage
                     ? "No matching editions"
                     : "No matching published articles"}
                 </Empty>
               )}
-              {matches.map((a) => (
+              {items.map((a) => (
                 <details key={a.id + a.version} className="inset">
                   <summary>
                     <strong>{a.title}</strong> · v{a.version}{" "}

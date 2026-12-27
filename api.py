@@ -37,6 +37,7 @@ from src.operations_api import router as ops
 from src.orchestrator import run_orchestrator
 from src.schemas.refund import RefundRequest
 from src.services import security
+from src.services.approvals import expire_idle
 from src.services.chat import safe_text
 from src.workflows.progress import stage
 from src.workflows.runtime import recover, request_review, turn
@@ -46,9 +47,27 @@ configure_logging()
 logger = logging.getLogger("support_agent.api")
 
 
+async def expiry_loop(stopped, engine_factory):
+    while not stopped.is_set():
+        try:
+            await asyncio.wait_for(stopped.wait(), timeout=30)
+        except TimeoutError:
+            try:
+                await run_in_threadpool(expire_idle, engine_factory())
+            except Exception as exc:
+                logger.warning("Approval expiry sweep failed (%s)", type(exc).__name__)
+
+
 @asynccontextmanager
 async def lifespan(app):
-    yield
+    stopped = asyncio.Event()
+    engine = app.dependency_overrides.get(default_engine, default_engine)
+    worker = asyncio.create_task(expiry_loop(stopped, engine))
+    try:
+        yield
+    finally:
+        stopped.set()
+        await worker
     import sys
 
     if "src.protocol.client" in sys.modules:
